@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+# Make the project root importable so tests can `import feedback_analyzer`.
+pythonpath = ["."]
+testpaths = ["tests"]
