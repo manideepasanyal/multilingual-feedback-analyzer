@@ -1,0 +1,24 @@
+# --- Secrets: never commit these ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# --- Data and generated outputs ---
+# Raw downloads and LLM response caches can be large and are reproducible
+# from scripts, so they stay out of git. The small labelled test set is the
+# exception: it is hand-made and must be versioned.
+data/raw/
+data/cache/
+outputs/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
