@@ -1,0 +1,9 @@
+# Pinned exact versions so every run (yours, CI, Docker) installs the same thing.
+# New libraries are added in the step that first needs them, not up front.
+
+anthropic==2.4.0       # official Claude API client
+pydantic==2.14.2       # validates the structure of LLM output
+python-dotenv==1.2.4   # loads the API key from .env into the environment
+
+# Development / testing
+pytest==9.2.0
