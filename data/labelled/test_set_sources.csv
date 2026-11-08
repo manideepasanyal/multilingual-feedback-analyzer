@@ -1,0 +1,241 @@
+msg_id,row_id,source,language,stratum,weak_topic,orig_relevant,orig_sentiment,orig_category
+T001,germeval_test_syn:2430,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative
+T002,germeval_test_syn:1982,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T003,germeval_test_syn:548,germeval,de,rest:positive,other,True,positive,Allgemein:positive
+T004,germeval_test_syn:88,germeval,de,rest:negative,other,True,negative,Atmosphäre:negative Sicherheit:negative
+T005,germeval_test_syn:762,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T006,airline:11589,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T007,airline:5219,airline,en,rest:negative,other,True,negative,Lost Luggage
+T008,germeval_test_syn:1103,germeval,de,off_topic,pricing,False,neutral,
+T009,germeval_test_syn:1581,germeval,de,topic:pricing,pricing,True,neutral,Zugfahrt:negative Ticketkauf:positive
+T010,airline:8631,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T011,germeval_test_syn:81,germeval,de,topic:staff_service,staff_service,True,negative,Allgemein:negative Informationen:neutral
+T012,airline:4717,airline,en,rest:positive,other,True,positive,
+T013,germeval_test_syn:2116,germeval,de,rest:negative,other,True,negative,Atmosphäre:negative
+T014,airline:1218,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T015,germeval_test_syn:616,germeval,de,rest:negative,other,True,negative,Atmosphäre:negative
+T016,airline:13854,airline,en,rest:negative,other,True,negative,Can't Tell
+T017,airline:14364,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T018,germeval_test_syn:2009,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative Auslastung_und_Platzangebot:negative
+T019,airline:12639,airline,en,topic:delays_pickup,delays_pickup,True,negative,Cancelled Flight
+T020,airline:12857,airline,en,topic:pricing,pricing,True,negative,Customer Service Issue
+T021,airline:13323,airline,en,topic:pricing,pricing,True,positive,
+T022,germeval_test_syn:181,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Komfort_und_Ausstattung:negative Atmosphäre:negative Komfort_und_Ausstattung:negative
+T023,airline:3769,airline,en,rest:negative,other,True,negative,Lost Luggage
+T024,germeval_test_syn:1558,germeval,de,topic:delays_pickup,delays_pickup,True,neutral,Zugfahrt:positive Atmosphäre:positive Atmosphäre:negative Atmosphäre:positive Atmosphäre:positive
+T025,airline:10095,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T026,airline:6536,airline,en,topic:delays_pickup,delays_pickup,True,negative,Cancelled Flight
+T027,germeval_test_syn:1119,germeval,de,topic:pricing,pricing,True,positive,Connectivity:positive
+T028,airline:7260,airline,en,rest:positive,other,True,positive,
+T029,airline:3009,airline,en,rest:negative,other,True,negative,Lost Luggage
+T030,airline:11684,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T031,germeval_test_syn:1336,germeval,de,rest:positive,other,True,positive,Allgemein:positive
+T032,airline:2689,airline,en,rest:negative,other,True,negative,Can't Tell
+T033,germeval_test_syn:952,germeval,de,topic:vehicle_condition,vehicle_condition,True,neutral,Komfort_und_Ausstattung:neutral
+T034,airline:14516,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T035,germeval_test_syn:2391,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Connectivity:negative
+T036,germeval_test_syn:722,germeval,de,topic:booking,booking,True,negative,Ticketkauf:negative
+T037,airline:11246,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T038,germeval_test_syn:2341,germeval,de,topic:staff_service,staff_service,True,negative,Informationen:negative
+T039,germeval_test_syn:853,germeval,de,off_topic,other,False,neutral,
+T040,airline:9647,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T041,airline:1026,airline,en,rest:negative,other,True,negative,Lost Luggage
+T042,germeval_test_syn:1905,germeval,de,rest:negative,other,True,negative,Allgemein:negative
+T043,airline:9374,airline,en,rest:neutral,other,True,neutral,
+T044,germeval_test_syn:2362,germeval,de,topic:vehicle_condition,vehicle_condition,True,neutral,Komfort_und_Ausstattung:neutral
+T045,airline:8739,airline,en,topic:delays_pickup,delays_pickup,True,negative,Cancelled Flight
+T046,germeval_test_syn:1657,germeval,de,topic:booking,booking,True,neutral,DB_App_und_Website:neutral
+T047,airline:14321,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T048,germeval_test_syn:1704,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T049,airline:11742,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T050,germeval_test_syn:13,germeval,de,topic:booking,booking,True,neutral,Ticketkauf:neutral Ticketkauf:neutral
+T051,airline:5372,airline,en,rest:positive,other,True,positive,
+T052,airline:13344,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T053,airline:397,airline,en,rest:positive,other,True,positive,
+T054,airline:623,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T055,airline:13007,airline,en,rest:neutral,other,True,neutral,
+T056,airline:6938,airline,en,rest:positive,other,True,positive,
+T057,germeval_test_syn:2383,germeval,de,rest:negative,other,True,negative,Allgemein:negative Allgemein:negative
+T058,airline:1508,airline,en,rest:neutral,other,True,neutral,
+T059,germeval_test_syn:1510,germeval,de,topic:booking,booking,True,negative,DB_App_und_Website:negative DB_App_und_Website:negative
+T060,airline:12815,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T061,germeval_test_syn:1741,germeval,de,rest:positive,other,True,positive,Atmosphäre:positive Atmosphäre:positive
+T062,airline:4613,airline,en,topic:pricing,pricing,True,negative,Late Flight
+T063,airline:3821,airline,en,topic:pricing,pricing,True,negative,Cancelled Flight
+T064,germeval_test_syn:1235,germeval,de,topic:booking,booking,True,negative,Ticketkauf:negative
+T065,germeval_test_syn:820,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T066,germeval_test_syn:2078,germeval,de,topic:booking,booking,True,neutral,Ticketkauf:neutral
+T067,germeval_test_syn:943,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T068,germeval_test_syn:162,germeval,de,off_topic,other,False,neutral,
+T069,germeval_test_syn:377,germeval,de,rest:negative,other,True,negative,Atmosphäre:negative
+T070,airline:14429,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T071,airline:1146,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T072,germeval_test_syn:1328,germeval,de,rest:negative,other,True,negative,Allgemein:negative
+T073,germeval_test_syn:1121,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Connectivity:negative
+T074,airline:9473,airline,en,topic:pricing,pricing,True,negative,Customer Service Issue
+T075,germeval_test_syn:1664,germeval,de,off_topic,other,False,neutral,
+T076,germeval_test_syn:509,germeval,de,off_topic,other,False,neutral,
+T077,germeval_test_syn:1277,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T078,germeval_test_syn:2360,germeval,de,topic:staff_service,staff_service,True,neutral,Service_und_Kundenbetreuung:neutral
+T079,airline:4831,airline,en,topic:delays_pickup,delays_pickup,True,negative,Cancelled Flight
+T080,airline:986,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T081,germeval_test_syn:651,germeval,de,rest:positive,other,True,positive,Atmosphäre:positive
+T082,germeval_test_syn:2280,germeval,de,topic:booking,booking,True,neutral,Ticketkauf:neutral Allgemein:negative Allgemein:negative Allgemein:positive
+T083,airline:7721,airline,en,rest:neutral,other,True,neutral,
+T084,airline:4667,airline,en,rest:positive,other,True,positive,
+T085,airline:11238,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T086,germeval_test_syn:360,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T087,germeval_test_syn:2155,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T088,germeval_test_syn:2070,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T089,germeval_test_syn:337,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Connectivity:negative
+T090,germeval_test_syn:1476,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T091,airline:3550,airline,en,rest:neutral,other,True,neutral,
+T092,airline:11442,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T093,airline:7312,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T094,germeval_test_syn:2269,germeval,de,topic:staff_service,staff_service,True,negative,Allgemein:negative Service_und_Kundenbetreuung:negative Zugfahrt:negative Auslastung_und_Platzangebot:negative
+T095,airline:2144,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T096,airline:10239,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T097,germeval_test_syn:202,germeval,de,off_topic,other,False,neutral,
+T098,germeval_test_syn:1740,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Sonstige_Unregelmässigkeiten:negative Zugfahrt:negative Sonstige_Unregelmässigkeiten:negative
+T099,airline:10387,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T100,airline:5959,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T101,germeval_test_syn:2272,germeval,de,off_topic,other,False,neutral,
+T102,airline:4758,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T103,germeval_test_syn:238,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative
+T104,airline:1958,airline,en,rest:negative,other,True,negative,Lost Luggage
+T105,airline:2907,airline,en,rest:neutral,other,True,neutral,
+T106,airline:13627,airline,en,rest:negative,other,True,negative,Lost Luggage
+T107,airline:10399,airline,en,topic:pricing,pricing,True,negative,Flight Booking Problems
+T108,germeval_test_syn:1455,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T109,germeval_test_syn:1073,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T110,germeval_test_syn:1856,germeval,de,off_topic,other,False,neutral,
+T111,germeval_test_syn:1462,germeval,de,topic:staff_service,staff_service,True,negative,Informationen:neutral Informationen:neutral Informationen:neutral Informationen:neutral Allgemein:negative
+T112,germeval_test_syn:1317,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T113,germeval_test_syn:394,germeval,de,rest:negative,other,True,negative,Atmosphäre:negative Sicherheit:negative Sicherheit:negative
+T114,airline:1666,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T115,airline:7841,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T116,germeval_test_syn:2283,germeval,de,rest:positive,other,True,positive,Allgemein:positive
+T117,germeval_test_syn:358,germeval,de,off_topic,pricing,False,neutral,
+T118,airline:13266,airline,en,topic:staff_service,staff_service,True,negative,Flight Attendant Complaints
+T119,airline:1713,airline,en,topic:delays_pickup,delays_pickup,True,negative,Cancelled Flight
+T120,germeval_test_syn:574,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T121,germeval_test_syn:139,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T122,airline:4391,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T123,germeval_test_syn:362,germeval,de,topic:booking,booking,True,neutral,Ticketkauf:neutral DB_App_und_Website:neutral
+T124,germeval_test_syn:318,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:neutral Auslastung_und_Platzangebot:negative
+T125,germeval_test_syn:2029,germeval,de,rest:negative,other,True,negative,Atmosphäre:neutral Sicherheit:negative
+T126,airline:11542,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T127,airline:3408,airline,en,rest:positive,other,True,positive,
+T128,germeval_test_syn:2086,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Sonstige_Unregelmässigkeiten:negative
+T129,germeval_test_syn:366,germeval,de,topic:pricing,pricing,True,positive,Connectivity:positive
+T130,airline:6784,airline,en,rest:negative,other,True,negative,Can't Tell
+T131,germeval_test_syn:1960,germeval,de,topic:vehicle_condition,vehicle_condition,True,positive,Connectivity:positive
+T132,airline:1674,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T133,germeval_test_syn:176,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T134,airline:618,airline,en,topic:pricing,pricing,True,negative,Customer Service Issue
+T135,germeval_test_syn:1770,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Sonstige_Unregelmässigkeiten:negative
+T136,airline:12734,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T137,airline:12597,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T138,germeval_test_syn:1595,germeval,de,topic:booking,booking,True,negative,Allgemein:negative DB_App_und_Website:negative
+T139,airline:259,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T140,airline:9422,airline,en,topic:pricing,pricing,True,negative,Late Flight
+T141,airline:11534,airline,en,rest:neutral,other,True,neutral,
+T142,airline:5552,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T143,germeval_test_syn:2183,germeval,de,topic:booking,booking,True,neutral,Ticketkauf:neutral Ticketkauf:neutral DB_App_und_Website:neutral Ticketkauf:neutral QR-Code:neutral
+T144,airline:3146,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T145,germeval_test_syn:2051,germeval,de,topic:booking,booking,True,neutral,Ticketkauf:neutral
+T146,germeval_test_syn:854,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Sonstige_Unregelmässigkeiten:negative
+T147,airline:10287,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T148,germeval_test_syn:614,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T149,airline:5900,airline,en,topic:pricing,pricing,True,negative,Can't Tell
+T150,germeval_test_syn:835,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative
+T151,airline:8335,airline,en,topic:staff_service,staff_service,True,negative,Flight Attendant Complaints
+T152,airline:8912,airline,en,rest:positive,other,True,positive,
+T153,germeval_test_syn:1301,germeval,de,off_topic,other,False,neutral,
+T154,germeval_test_syn:891,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T155,airline:7793,airline,en,rest:positive,other,True,positive,
+T156,germeval_test_syn:381,germeval,de,topic:staff_service,staff_service,True,negative,Informationen:negative
+T157,germeval_test_syn:1853,germeval,de,rest:positive,other,True,positive,Allgemein:positive
+T158,airline:11124,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T159,germeval_test_syn:1867,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Allgemein:neutral Zugfahrt:negative Zugfahrt:negative Allgemein:neutral
+T160,airline:12373,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T161,airline:14369,airline,en,rest:negative,other,True,negative,Can't Tell
+T162,germeval_test_syn:2060,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T163,germeval_test_syn:264,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T164,germeval_test_syn:1852,germeval,de,topic:staff_service,staff_service,True,neutral,Service_und_Kundenbetreuung:positive Service_und_Kundenbetreuung:positive Zugfahrt:negative Atmosphäre:negative Sonstige_Unregelmässigkeiten:negative Informationen:neutral Zugfahrt:negative Zugfahrt:negative Sonstige_Unregelmässigkeiten:negative Informationen:negative Informationen:negative Zugfahrt:negative Informationen:negative Service_und_Kundenbetreuung:negative Informationen:negative Informationen:negative Service_und_Kundenbetreuung:negative
+T165,airline:973,airline,en,topic:pricing,pricing,True,negative,Customer Service Issue
+T166,airline:5693,airline,en,rest:neutral,other,True,neutral,
+T167,airline:2428,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T168,airline:6905,airline,en,rest:neutral,other,True,neutral,
+T169,germeval_test_syn:1730,germeval,de,topic:staff_service,staff_service,True,negative,Service_und_Kundenbetreuung:negative
+T170,airline:8138,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T171,germeval_test_syn:1379,germeval,de,off_topic,other,False,neutral,
+T172,germeval_test_syn:459,germeval,de,topic:delays_pickup,delays_pickup,True,positive,Allgemein:positive Zugfahrt:positive
+T173,germeval_test_syn:2462,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T174,airline:13073,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T175,germeval_test_syn:2298,germeval,de,rest:negative,other,True,negative,Atmosphäre:negative
+T176,germeval_test_syn:2428,germeval,de,rest:positive,other,True,positive,Allgemein:positive Allgemein:positive
+T177,germeval_test_syn:2224,germeval,de,off_topic,other,False,neutral,
+T178,airline:7496,airline,en,rest:neutral,other,True,neutral,
+T179,airline:5646,airline,en,rest:neutral,other,True,neutral,
+T180,germeval_test_syn:328,germeval,de,rest:positive,other,True,positive,Allgemein:positive
+T181,germeval_test_syn:871,germeval,de,topic:pricing,pricing,True,positive,Ticketkauf:neutral Ticketkauf:neutral Zugfahrt:positive Zugfahrt:positive Zugfahrt:positive Komfort_und_Ausstattung:positive Ticketkauf:neutral Ticketkauf:positive Ticketkauf:positive Ticketkauf:neutral Ticketkauf:neutral Ticketkauf:positive Ticketkauf:positive Ticketkauf:positive Komfort_und_Ausstattung:positive Zugfahrt:positive Zugfahrt:positive Komfort_und_Ausstattung:positive Ticketkauf:neutral Ticketkauf:positive Ticketkauf:neutral Ticketkauf:neutral Ticketkauf:neutral Ticketkauf:neutral Ticketkauf:neutral Ticketkauf:neutral Ticketkauf:positive Ticketkauf:positive Ticketkauf:positive Komfort_und_Ausstattung:positive Zugfahrt:positive Zugfahrt:positive
+T182,germeval_test_syn:112,germeval,de,topic:pricing,pricing,True,positive,Connectivity:positive
+T183,germeval_test_syn:1971,germeval,de,topic:staff_service,staff_service,True,negative,Service_und_Kundenbetreuung:negative Sonstige_Unregelmässigkeiten:negative
+T184,airline:799,airline,en,rest:positive,other,True,positive,
+T185,airline:2030,airline,en,topic:pricing,pricing,True,negative,Cancelled Flight
+T186,germeval_test_syn:60,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative Allgemein:negative
+T187,airline:14208,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T188,germeval_test_syn:1630,germeval,de,topic:booking,booking,True,negative,Ticketkauf:negative
+T189,airline:13585,airline,en,rest:negative,other,True,negative,Can't Tell
+T190,airline:11434,airline,en,topic:pricing,pricing,True,negative,Flight Booking Problems
+T191,airline:212,airline,en,rest:positive,other,True,positive,
+T192,airline:5921,airline,en,rest:neutral,other,True,neutral,
+T193,germeval_test_syn:724,germeval,de,topic:booking,booking,True,negative,DB_App_und_Website:negative
+T194,germeval_test_syn:1253,germeval,de,topic:staff_service,staff_service,True,negative,Service_und_Kundenbetreuung:negative
+T195,germeval_test_syn:1332,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T196,germeval_test_syn:1750,germeval,de,topic:staff_service,staff_service,True,neutral,Service_und_Kundenbetreuung:negative Atmosphäre:positive
+T197,airline:1087,airline,en,rest:positive,other,True,positive,
+T198,airline:10602,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T199,airline:5881,airline,en,rest:positive,other,True,positive,
+T200,airline:1630,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T201,airline:2253,airline,en,rest:negative,other,True,negative,Lost Luggage
+T202,airline:11854,airline,en,rest:neutral,other,True,neutral,
+T203,airline:14130,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T204,germeval_test_syn:438,germeval,de,topic:staff_service,staff_service,True,negative,Informationen:negative
+T205,germeval_test_syn:40,germeval,de,topic:staff_service,staff_service,True,negative,Informationen:negative
+T206,germeval_test_syn:899,germeval,de,rest:positive,other,True,positive,Atmosphäre:positive
+T207,germeval_test_syn:533,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Toiletten:negative
+T208,germeval_test_syn:625,germeval,de,topic:staff_service,staff_service,True,neutral,Informationen:neutral
+T209,airline:3737,airline,en,rest:positive,other,True,positive,
+T210,airline:11947,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T211,airline:13345,airline,en,rest:negative,other,True,negative,Can't Tell
+T212,airline:8966,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T213,airline:14539,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T214,airline:8630,airline,en,topic:pricing,pricing,True,negative,Flight Booking Problems
+T215,germeval_test_syn:462,germeval,de,topic:delays_pickup,delays_pickup,True,negative,Allgemein:negative Zugfahrt:negative Zugfahrt:negative
+T216,airline:2271,airline,en,topic:delays_pickup,delays_pickup,True,negative,longlines
+T217,airline:12193,airline,en,rest:negative,other,True,negative,Can't Tell
+T218,germeval_test_syn:1684,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T219,germeval_test_syn:1889,germeval,de,topic:staff_service,staff_service,True,negative,Informationen:neutral Informationen:neutral DB_App_und_Website:neutral DB_App_und_Website:negative Allgemein:negative
+T220,airline:1629,airline,en,topic:vehicle_condition,vehicle_condition,True,negative,Bad Flight
+T221,airline:12685,airline,en,topic:pricing,pricing,True,negative,Customer Service Issue
+T222,airline:8409,airline,en,topic:delays_pickup,delays_pickup,True,negative,Late Flight
+T223,germeval_test_syn:1414,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T224,germeval_test_syn:874,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T225,germeval_test_syn:1450,germeval,de,rest:negative,other,True,negative,Allgemein:negative Allgemein:negative Allgemein:negative Allgemein:negative
+T226,germeval_test_syn:1389,germeval,de,rest:positive,other,True,positive,Allgemein:positive
+T227,airline:8263,airline,en,rest:positive,other,True,positive,
+T228,germeval_test_syn:433,germeval,de,topic:booking,booking,True,neutral,Ticketkauf:neutral
+T229,airline:8280,airline,en,rest:neutral,other,True,neutral,
+T230,airline:452,airline,en,rest:neutral,other,True,neutral,
+T231,airline:6322,airline,en,topic:pricing,pricing,True,neutral,
+T232,airline:4569,airline,en,rest:negative,other,True,negative,Can't Tell
+T233,germeval_test_syn:1974,germeval,de,topic:vehicle_condition,vehicle_condition,True,negative,Connectivity:negative Connectivity:negative Connectivity:negative
+T234,airline:1142,airline,en,topic:booking,booking,True,negative,Flight Booking Problems
+T235,germeval_test_syn:278,germeval,de,topic:booking,booking,True,negative,Ticketkauf:negative
+T236,germeval_test_syn:146,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T237,germeval_test_syn:787,germeval,de,topic:pricing,pricing,True,neutral,Allgemein:neutral
+T238,germeval_test_syn:1759,germeval,de,rest:positive,other,True,positive,Atmosphäre:positive
+T239,airline:14084,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
+T240,germeval_test_syn:223,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral

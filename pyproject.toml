@@ -1,4 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "feedback-analyzer"
+version = "0.1.0"
+requires-python = ">=3.12"
+# Pinned dependencies live in requirements.txt.
+
+[tool.setuptools]
+packages = ["feedback_analyzer"]
+
 [tool.pytest.ini_options]
-# Make the project root importable so tests can `import feedback_analyzer`.
-pythonpath = ["."]
 testpaths = ["tests"]
