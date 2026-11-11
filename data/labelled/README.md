@@ -2,10 +2,17 @@
 
 | File | Content |
 |---|---|
-| `test_set_to_label.csv` | 240 messages (120 German, 120 English) with hand labels, following [the labelling guide](../../docs/labelling_guide.md) |
+| `test_set_to_label.csv` | 300 messages (180 German, 120 English) with hand labels, following [the labelling guide](../../docs/labelling_guide.md) |
 | `test_set_sources.csv` | Origin of each message and its original dataset labels (kept separate to avoid biasing the labeller) |
 
-Built by `scripts/build_test_sample.py` (fixed seed). Text was cleaned:
+Built in two steps, both with a fixed seed:
+1. `scripts/build_test_sample.py`: T001–T240, stratified by weak topic and sentiment.
+2. `scripts/add_german_topup.py`: T241–T300, 60 extra German messages. The pilot
+   (T001–T030) showed that 9 of 14 German messages were news or unrelated
+   threads, so the top-up draws only texts that look like customer messages
+   (first person or addressed to `@DB_Bahn`), 10 per weak topic.
+
+Text was cleaned:
 links replaced with `URL`, private @handles replaced with `@user`,
 author names and original ids removed.
 

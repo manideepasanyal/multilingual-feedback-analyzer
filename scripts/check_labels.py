@@ -13,15 +13,18 @@ import pandas as pd
 
 from feedback_analyzer.annotation import LABEL_FIELDS, is_unlabelled, validate_row
 
-PATH = Path(__file__).resolve().parent.parent / "data" / "labelled" / "test_set_to_label.csv"
-EXPECTED_IDS = [f"T{i:03d}" for i in range(1, 241)]
+LABELLED = Path(__file__).resolve().parent.parent / "data" / "labelled"
+PATH = LABELLED / "test_set_to_label.csv"
+SOURCES = LABELLED / "test_set_sources.csv"
 
 
 def main() -> None:
     df = pd.read_csv(PATH, dtype=str, keep_default_na=False)
+    # The sources file is written only by scripts, so it defines which ids must exist.
+    expected_ids = pd.read_csv(SOURCES, dtype=str)["msg_id"].tolist()
     problems = 0
 
-    if df["msg_id"].tolist() != EXPECTED_IDS:
+    if df["msg_id"].tolist() != expected_ids:
         print("ERROR: msg_id column changed (rows deleted, added or re-sorted?)")
         problems += 1
 

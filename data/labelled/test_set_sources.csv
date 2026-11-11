@@ -239,3 +239,63 @@ T237,germeval_test_syn:787,germeval,de,topic:pricing,pricing,True,neutral,Allgem
 T238,germeval_test_syn:1759,germeval,de,rest:positive,other,True,positive,Atmosphäre:positive
 T239,airline:14084,airline,en,topic:staff_service,staff_service,True,negative,Customer Service Issue
 T240,germeval_test_syn:223,germeval,de,rest:neutral,other,True,neutral,Allgemein:neutral
+T241,germeval_test_syn:2185,germeval,de,topup:pricing,pricing,True,neutral,Allgemein:neutral
+T242,germeval_test_syn:2339,germeval,de,topup:pricing,pricing,True,negative,Allgemein:negative Ticketkauf:negative
+T243,germeval_test_syn:1410,germeval,de,topup:staff_service,staff_service,True,neutral,Service_und_Kundenbetreuung:neutral
+T244,germeval_test_syn:1208,germeval,de,topup:booking,booking,True,neutral,Ticketkauf:neutral
+T245,germeval_test_syn:547,germeval,de,topup:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative
+T246,germeval_test_syn:426,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T247,germeval_test_syn:1773,germeval,de,topup:staff_service,staff_service,True,neutral,Informationen:neutral
+T248,germeval_test_syn:2270,germeval,de,topup:booking,booking,True,negative,DB_App_und_Website:negative
+T249,germeval_test_syn:979,germeval,de,topup:vehicle_condition,vehicle_condition,True,negative,Connectivity:negative
+T250,germeval_test_syn:468,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T251,germeval_test_syn:1571,germeval,de,topup:booking,booking,True,negative,DB_App_und_Website:negative
+T252,germeval_test_syn:1707,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T253,germeval_test_syn:2343,germeval,de,topup:staff_service,staff_service,True,positive,Atmosphäre:positive Service_und_Kundenbetreuung:positive Atmosphäre:neutral
+T254,germeval_test_syn:1938,germeval,de,topup:pricing,pricing,True,negative,Allgemein:negative
+T255,germeval_test_syn:728,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T256,germeval_test_syn:2197,germeval,de,topup:vehicle_condition,vehicle_condition,True,negative,Komfort_und_Ausstattung:negative Atmosphäre:negative
+T257,germeval_test_syn:386,germeval,de,topup:pricing,pricing,True,negative,Ticketkauf:negative
+T258,germeval_test_syn:183,germeval,de,topup:pricing,pricing,True,neutral,Allgemein:neutral
+T259,germeval_test_syn:1136,germeval,de,topup:booking,booking,True,negative,DB_App_und_Website:negative
+T260,germeval_test_syn:1904,germeval,de,topup:pricing,pricing,True,negative,Ticketkauf:negative Zugfahrt:negative
+T261,germeval_test_syn:2303,germeval,de,topup:booking,booking,True,neutral,DB_App_und_Website:neutral
+T262,germeval_test_syn:187,germeval,de,topup:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative Reisen_mit_Kindern:negative Atmosphäre:negative
+T263,germeval_test_syn:80,germeval,de,topup:staff_service,staff_service,True,negative,Allgemein:neutral Service_und_Kundenbetreuung:negative
+T264,germeval_test_syn:2158,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T265,germeval_test_syn:667,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T266,germeval_test_syn:1159,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T267,germeval_test_syn:2075,germeval,de,topup:vehicle_condition,vehicle_condition,True,neutral,Auslastung_und_Platzangebot:positive Auslastung_und_Platzangebot:positive Atmosphäre:negative
+T268,germeval_test_syn:1781,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Sonstige_Unregelmässigkeiten:negative
+T269,germeval_test_syn:165,germeval,de,topup:pricing,pricing,True,neutral,Allgemein:neutral
+T270,germeval_test_syn:747,germeval,de,topup:staff_service,staff_service,True,negative,Service_und_Kundenbetreuung:negative Allgemein:negative
+T271,germeval_test_syn:898,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Allgemein:negative Zugfahrt:negative Sonstige_Unregelmässigkeiten:negative Zugfahrt:negative Allgemein:neutral Allgemein:negative
+T272,germeval_test_syn:2424,germeval,de,topup:vehicle_condition,vehicle_condition,True,negative,Toiletten:negative
+T273,germeval_test_syn:21,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Sonstige_Unregelmässigkeiten:negative
+T274,germeval_test_syn:164,germeval,de,topup:other,other,True,negative,Allgemein:negative
+T275,germeval_test_syn:118,germeval,de,topup:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative
+T276,germeval_test_syn:658,germeval,de,topup:staff_service,staff_service,True,negative,Service_und_Kundenbetreuung:negative Informationen:neutral
+T277,germeval_test_syn:2414,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T278,germeval_test_syn:1692,germeval,de,topup:booking,booking,True,negative,Ticketkauf:negative
+T279,germeval_test_syn:1946,germeval,de,topup:staff_service,staff_service,True,negative,Service_und_Kundenbetreuung:negative Service_und_Kundenbetreuung:negative
+T280,germeval_test_syn:1124,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T281,germeval_test_syn:1304,germeval,de,topup:booking,booking,True,negative,Allgemein:negative Ticketkauf:negative
+T282,germeval_test_syn:1361,germeval,de,topup:pricing,pricing,True,neutral,Ticketkauf:neutral
+T283,germeval_test_syn:571,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Sonstige_Unregelmässigkeiten:negative
+T284,germeval_test_syn:1387,germeval,de,topup:pricing,pricing,True,neutral,Allgemein:neutral
+T285,germeval_test_syn:208,germeval,de,topup:booking,booking,True,neutral,Ticketkauf:neutral
+T286,germeval_test_syn:1062,germeval,de,topup:staff_service,staff_service,True,positive,Informationen:positive
+T287,germeval_test_syn:949,germeval,de,topup:staff_service,staff_service,True,negative,Service_und_Kundenbetreuung:negative Service_und_Kundenbetreuung:negative
+T288,germeval_test_syn:1858,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Sonstige_Unregelmässigkeiten:negative
+T289,germeval_test_syn:992,germeval,de,topup:booking,booking,True,neutral,Allgemein:negative Atmosphäre:negative Ticketkauf:positive
+T290,germeval_test_syn:78,germeval,de,topup:vehicle_condition,vehicle_condition,True,negative,Auslastung_und_Platzangebot:negative
+T291,germeval_test_syn:1480,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T292,germeval_test_syn:1975,germeval,de,topup:vehicle_condition,vehicle_condition,True,neutral,Auslastung_und_Platzangebot:negative Auslastung_und_Platzangebot:positive
+T293,germeval_test_syn:2001,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T294,germeval_test_syn:916,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative Zugfahrt:negative
+T295,germeval_test_syn:582,germeval,de,topup:pricing,pricing,True,negative,Allgemein:negative Ticketkauf:neutral
+T296,germeval_test_syn:131,germeval,de,topup:booking,booking,True,neutral,DB_App_und_Website:neutral
+T297,germeval_test_syn:215,germeval,de,topup:vehicle_condition,vehicle_condition,True,positive,Komfort_und_Ausstattung:positive
+T298,germeval_test_syn:302,germeval,de,topup:delays_pickup,delays_pickup,True,negative,Zugfahrt:negative
+T299,germeval_test_syn:2133,germeval,de,topup:other,other,True,neutral,Allgemein:neutral
+T300,germeval_test_syn:834,germeval,de,topup:staff_service,staff_service,True,negative,Service_und_Kundenbetreuung:negative Zugfahrt:negative Zugfahrt:neutral
