@@ -55,6 +55,14 @@ Rules from the pilot:
   is still `no`: nobody describes their own experience or opinion.
 - **Jokes count if they say something about the service** ("train completely full…").
   If the train is only the setting and nothing is said about the service → `no`.
+- **Strikes:** news about a strike → `no`. A person's opinion about how it affects
+  them as a customer (prices, delays) → `yes`. Pure union or pay politics with no
+  customer angle ("donation account for the drivers?") → `no`.
+- **Replies written by the company** (agent signatures like "/fi", a named customer
+  being told the policy) → `no`. The system classifies customer messages only.
+- Hint: `Re: <page name>` is a Facebook comment. Under the company's own page
+  (`Re: Deutsche Bahn Personenverkehr`) it is often a customer; under a news page
+  (`Re: RTL Aktuell`, `Re: tagesschau`) it is often a news discussion.
 
 If `is_relevant = no`: fill only `language`, and leave `topic`, `sentiment` and `urgency` **empty**.
 
@@ -120,7 +128,9 @@ Rules from the pilot:
 **Decide with three questions, in order; stop at the first "yes":**
 1. Does the writer need help **right now** (stuck, trip happening now or within ~24h,
    safety)? → `high`. An **ongoing disruption that affects them now** counts, even
-   without a question ("Rerouted to BWI, trying to figure out how to get out of here").
+   without a question ("Rerouted to BWI, trying to figure out how to get out of here"),
+   **but only if they still need help**. Informed and calmly waiting ("thanks for the
+   update, ready whenever you are") → not `high`.
 2. Do they expect a **reply or action** (question, refund, "please get back to me")? → `medium`
 3. Otherwise (opinion, praise, joke, venting) → `low`
 
@@ -141,6 +151,8 @@ Judge only what is in the text; don't imagine missing context.
 | Retweet or quote of someone else's experience | Label as if it were a customer message |
 | Retweet of a news headline, no own words | `is_relevant = no` |
 | Reply in a conversation ("Thanks for the reply…") | Label only what you can see; add `reply` to notes |
+| Odd words like "Cancelled Flightled", "Cancelled Flightation" | A preprocessing error in the airline dataset ("cancel" was replaced by "Cancelled Flight"). Label the meaning |
+| A person's name in the text | Label normally; add `name` to notes (names are redacted later) |
 | Employee or union talking about their job | `is_relevant = no` (not a customer) |
 | Question about facts (opening hours, baggage rules) | relevant, `neutral`, usually `low` or `medium` |
 | You genuinely cannot decide | Best guess + `unclear` in notes. We'll use these cases for the "needs human review" route in step 5 |
