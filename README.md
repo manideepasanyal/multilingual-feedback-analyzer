@@ -51,7 +51,34 @@ python scripts/download_data.py   # raw data into data/raw/ (git-ignored)
 
 ## Data
 
-_TODO (step 2): dataset source, licence, labelling guide, test set statistics._
+No public multilingual car-rental dataset exists, so real **travel customer
+feedback** is used as a proxy; every topic maps to a car-rental equivalent.
+
+| Language | Source | Licence |
+|---|---|---|
+| German | [GermEval 2017](https://huggingface.co/datasets/uhhlt/GermEval2017): Deutsche Bahn feedback from social media | CC BY-NC 4.0 |
+| English | [Twitter US Airline Sentiment](https://huggingface.co/datasets/osanseviero/twitter-airline-sentiment): tweets to six US airlines, Feb 2015 | CC BY-NC-SA 4.0 |
+
+**Hand-labelled test set:** 177 messages (95 German, 82 English), labelled by me
+following [the labelling guide](docs/labelling_guide.md) after a 30-message pilot.
+Details, sampling and licence: [data/labelled/README.md](data/labelled/README.md).
+
+| | German | English | Total |
+|---|---|---|---|
+| Relevant (customer messages) | 43 | 76 | 119 |
+| Not relevant (news, ads, unrelated) | 52 | 6 | 58 |
+
+Relevant messages per topic: staff_service 39, booking 30, other 16,
+vehicle_condition 15, delays_pickup 12, pricing 7.
+
+Sanity checks after labelling:
+- Sentiment agrees with the original annotators on 87% (English) and 72% (German)
+  of relevant messages; most differences are neutral vs negative.
+- The automatic "weak" topic labels agree with the hand labels on only 46%,
+  so they are usable for training a baseline but not for evaluation.
+
+Known limitations: small per-group counts (pricing has 7 examples); language is
+confounded with source (rail vs airline); English data is from 2015.
 
 ## Evaluation results
 
