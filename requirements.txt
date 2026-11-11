@@ -6,6 +6,7 @@ pydantic==2.14.2       # validates the structure of LLM output
 python-dotenv==1.2.4   # loads the API key from .env into the environment
 pandas==3.1.1          # tabular data handling
 scikit-learn==1.9.1    # classical baseline (TF-IDF + logistic regression) and metrics
+tabulate==0.10.0       # lets pandas write Markdown tables for reports
 
 # Development / testing
 pytest==9.2.0
