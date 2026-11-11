@@ -11,11 +11,14 @@ model too**. Note such cases in the `notes` column.
    dataset labels, and seeing them would bias you.
 2. **Pilot (done):** T001–T030 were labelled first and reviewed; the "Rules from
    the pilot" in each section below came out of that review. Label the rest alone.
-3. Use exactly the lowercase values listed below. A validation script will check them.
-4. When unsure, pick the best option **and** write a short reason in `notes`
+3. **Label only rows with `core = yes`** (177 of 300). Rows with `core = no` stay empty.
+   In Numbers, hide the others with **Organize → Filter → core is yes**.
+   **Don't sort the table:** the row order must stay as it is.
+4. Use exactly the lowercase values listed below. A validation script will check them.
+5. When unsure, pick the best option **and** write a short reason in `notes`
    (e.g. `sarcasm?`, `topic: pricing vs booking`). These notes later become the
    error analysis.
-5. **Self-agreement check:** about a week after finishing, re-label 40 random
+6. **Self-agreement check:** about a week after finishing, re-label 40 random
    messages without looking at your first labels. Your agreement with yourself
    (Cohen's kappa) is a realistic upper limit for any model.
 

@@ -12,6 +12,12 @@ Built in two steps, both with a fixed seed:
    threads, so the top-up draws only texts that look like customer messages
    (first person or addressed to `@DB_Bahn`), 10 per weak topic.
 
+3. `scripts/select_core_subset.py`: marks a balanced **core subset** of 177
+   messages (95 German, 82 English) in the `core` column, to keep the labelling
+   effort manageable. Every sampling group keeps at least 2 messages; the pilot
+   rows are always included. Evaluation uses the labelled core rows; per-group
+   results therefore have wide confidence intervals.
+
 Text was cleaned:
 links replaced with `URL`, private @handles replaced with `@user`,
 author names and original ids removed.
