@@ -107,6 +107,26 @@ def _split_categories(orig_category: str) -> list[str]:
     return [part.split(":")[0] for part in orig_category.split()]
 
 
+# --- Customer-message filter ----------------------------------------------------
+
+_FIRST_PERSON_DE = re.compile(r"\b(?:ich|mich|mir|mein\w*|wir|uns|unser\w*)\b", re.IGNORECASE)
+_TO_COMPANY_DE = re.compile(r"@db_(?:bahn|info)\b", re.IGNORECASE)
+_SHARED_POST = re.compile(r'^"?(?:RT )?@user:')
+MAX_CUSTOMER_LENGTH = 400  # longer GermEval texts are mostly news article snippets
+
+
+def looks_like_customer_message(text: str) -> bool:
+    """Rough filter for German texts written by a traveller, not a newsroom.
+
+    Used only to pick candidates for hand labelling; the human decides.
+    A message qualifies if it is written in the first person or addressed to
+    Deutsche Bahn, is not a retweet of someone else's post, and is short.
+    """
+    personal = bool(_FIRST_PERSON_DE.search(text) or _TO_COMPANY_DE.search(text))
+    shared = bool(_SHARED_POST.match(text))
+    return personal and not shared and len(text) < MAX_CUSTOMER_LENGTH
+
+
 # --- Loaders ------------------------------------------------------------------
 
 COLUMNS = ["source", "row_id", "language", "text",

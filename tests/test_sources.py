@@ -1,7 +1,13 @@
 import pytest
 
 from feedback_analyzer.labels import Topic
-from feedback_analyzer.sources import clean_text, load_airline, load_germeval, weak_topic
+from feedback_analyzer.sources import (
+    clean_text,
+    load_airline,
+    load_germeval,
+    looks_like_customer_message,
+    weak_topic,
+)
 
 
 class TestCleanText:
@@ -62,3 +68,22 @@ def test_load_airline_keeps_only_needed_columns(tmp_path):
     assert df.loc[0, "row_id"] == "airline:0"
     assert df.loc[0, "orig_category"] == "Late Flight"
     assert "jdoe" not in df.to_string()  # user name is dropped
+
+
+class TestLooksLikeCustomerMessage:
+    @pytest.mark.parametrize("text", [
+        "@DB_Bahn Ich habe meine Brille im Zug vergessen",
+        "Mein Zug ist schon wieder zu spät",
+        "@db_info wann fährt der nächste ICE?",
+    ])
+    def test_accepts_personal_or_addressed_messages(self, text):
+        assert looks_like_customer_message(text)
+
+    @pytest.mark.parametrize("text", [
+        "GDL kündigt Streik ab Montag an URL",          # news, no first person
+        "RT @user: Ich sitze im Zug und es ist voll",   # retweet of someone else
+        '"RT @user: ""Bitte die Türen freimachen!"""',  # quoted retweet
+        "Ich " + "x" * 400,                             # too long: article snippet
+    ])
+    def test_rejects_news_retweets_and_long_texts(self, text):
+        assert not looks_like_customer_message(text)
