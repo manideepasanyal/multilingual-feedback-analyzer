@@ -18,6 +18,11 @@ Built in two steps, both with a fixed seed:
    rows are always included. Evaluation uses the labelled core rows; per-group
    results therefore have wide confidence intervals.
 
+Names of private persons that appeared inside message texts (3 messages, found
+by a pattern search for greetings, titles and sign-offs plus manual review)
+were replaced with `[NAME]` in `test_set_to_label.csv`. Public figures in news
+texts were left as they are.
+
 Text was cleaned:
 links replaced with `URL`, private @handles replaced with `@user`,
 author names and original ids removed.
