@@ -82,7 +82,34 @@ confounded with source (rail vs airline); English data is from 2015.
 
 ## Evaluation results
 
-_TODO (step 6): baseline vs. LLM per class and per language, consistency, latency, cost._
+_TODO (step 6): LLM results, consistency, cost._
+
+### Classical baseline (step 3)
+
+TF-IDF (word 1–2 grams + character 3–5 grams) and logistic regression, trained
+on 32,614 messages with the original datasets' labels (weak labels for topic).
+Scored on the 177 hand-labelled messages; macro-F1 with 95% bootstrap interval.
+Reproduce with `python scripts/run_baseline.py`.
+
+| Field | n | Macro-F1 (95% CI) | German | English | Majority-class reference |
+|---|---|---|---|---|---|
+| relevance | 177 | 0.50 (0.44–0.59) | 0.43 | 0.48 | 0.40 |
+| topic | 119 | 0.44 (0.35–0.53) | 0.38 | 0.47 | 0.04 |
+| sentiment | 119 | 0.64 (0.52–0.73) | 0.29 | 0.75 | 0.27 |
+| urgency | 119 | 0.23 (0.20–0.26) | 0.27 | 0.21 | 0.23 |
+
+Latency about 1 ms per message on a laptop CPU; no API cost.
+
+What the baseline can't learn, because its training labels define the task differently:
+- **Relevance:** GermEval counts news about the railway as relevant, and every
+  airline tweet is relevant, so the model calls 46 of 52 irrelevant German
+  messages relevant.
+- **German sentiment:** GermEval labels calm complaints as neutral; the labelling
+  guide counts them as negative. The model predicts neutral for 20 of 31
+  negative German messages.
+- **Topic:** booking recall is 0.23; the weak labels only knew ticket and app
+  categories, not rebooking or reservation problems.
+- **Urgency:** no training labels exist anywhere; the baseline always says "low".
 
 ## Limitations
 
