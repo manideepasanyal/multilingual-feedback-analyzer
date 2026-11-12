@@ -21,6 +21,7 @@ from pathlib import Path
 import anthropic
 from pydantic import ValidationError
 
+from feedback_analyzer.config import get_anthropic_api_key
 from feedback_analyzer.prompt import build_system_prompt, build_user_message, prompt_id
 from feedback_analyzer.schema import FeedbackAnalysis, api_output_format
 
@@ -89,7 +90,7 @@ class LLMClassifier:
                  cache_dir: Path | None = CACHE_DIR):
         if model not in PRICES:
             raise ValueError(f"no price known for {model!r}; add it to PRICES")
-        self.client = client or anthropic.Anthropic(max_retries=4)
+        self.client = client or anthropic.Anthropic(api_key=get_anthropic_api_key(), max_retries=4)
         self.model, self.effort, self.max_attempts = model, effort, max_attempts
         self.system_prompt = build_system_prompt(variant)
         self.prompt_id = prompt_id(variant)
