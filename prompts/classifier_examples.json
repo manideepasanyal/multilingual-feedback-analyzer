@@ -1,0 +1,52 @@
+[
+  {
+    "text": "@airline 45 min on hold and still no answer. Seriously?",
+    "answer": {"is_relevant": true, "language": "en", "topic": "staff_service", "sentiment": "negative", "urgency": "medium",
+               "summary_en": "Customer has been on hold for 45 minutes without an answer."}
+  },
+  {
+    "text": "Danke an die freundliche Zugbegleiterin im ICE 578!",
+    "answer": {"is_relevant": true, "language": "de", "topic": "staff_service", "sentiment": "positive", "urgency": "low",
+               "summary_en": "Customer thanks a friendly train attendant."}
+  },
+  {
+    "text": "Mein Anschlusszug ist weg, ich stehe in Fulda. Was jetzt?",
+    "answer": {"is_relevant": true, "language": "de", "topic": "delays_pickup", "sentiment": "negative", "urgency": "high",
+               "summary_en": "Customer missed a connecting train and is stuck in Fulda, asking what to do."}
+  },
+  {
+    "text": "Why is a checked bag $35 now?? Ridiculous",
+    "answer": {"is_relevant": true, "language": "en", "topic": "pricing", "sentiment": "negative", "urgency": "low",
+               "summary_en": "Customer complains about a $35 checked-bag fee."}
+  },
+  {
+    "text": "Kann ich meine Sitzplatzreservierung noch ändern?",
+    "answer": {"is_relevant": true, "language": "de", "topic": "booking", "sentiment": "neutral", "urgency": "medium",
+               "summary_en": "Customer asks whether a seat reservation can still be changed."}
+  },
+  {
+    "text": "Flight cancelled last night, can you get me on the first one out tomorrow morning?",
+    "answer": {"is_relevant": true, "language": "en", "topic": "booking", "sentiment": "neutral", "urgency": "high",
+               "summary_en": "After a cancellation the customer asks to be rebooked on tomorrow morning's first flight."}
+  },
+  {
+    "text": "Toll, schon wieder 25 Minuten Verspätung. Danke für nichts 🙄",
+    "answer": {"is_relevant": true, "language": "de", "topic": "delays_pickup", "sentiment": "negative", "urgency": "low",
+               "summary_en": "Customer sarcastically complains about another 25-minute delay."}
+  },
+  {
+    "text": "Rental car had sand all over the back seat and the AC didn't work. Not what I paid for.",
+    "answer": {"is_relevant": true, "language": "en", "topic": "vehicle_condition", "sentiment": "negative", "urgency": "low",
+               "summary_en": "Customer reports a dirty rental car with broken air conditioning."}
+  },
+  {
+    "text": "RT @user: GDL kündigt neuen Streik ab Montag an URL",
+    "answer": {"is_relevant": false, "language": "de", "topic": null, "sentiment": null, "urgency": null,
+               "summary_en": "Shared news headline about a train drivers' strike starting Monday."}
+  },
+  {
+    "text": "Hallo [NAME], die Erstattung beantragen Sie bitte über das Online-Formular. Gute Reise! /ab",
+    "answer": {"is_relevant": false, "language": "de", "topic": null, "sentiment": null, "urgency": null,
+               "summary_en": "Company agent tells a customer how to apply for a refund."}
+  }
+]
