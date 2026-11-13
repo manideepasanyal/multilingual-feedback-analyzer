@@ -145,6 +145,45 @@ ambiguous cases in step 6:
 - **Urgency:** the model is more conservative; 21 of 33 high-urgency messages
   were rated medium. "Trip within 24 hours" often can't be judged from the text.
 
+### Guardrails and human oversight (step 5)
+
+The model supplies signals (`safety_concern`, `confidence`); plain, tested code in
+`feedback_analyzer/guardrails.py` decides the route:
+
+| Situation | Route |
+|---|---|
+| Empty input | rejected, no API call |
+| Over 4,000 characters | human review, no API call (never cut silently) |
+| Classification failed (refusal, invalid after retries, API error) | human review |
+| Safety concern | safety escalation |
+| Language other than German or English (not evaluated) | human review |
+| Low confidence | human review |
+| Not relevant | no action |
+| High urgency / otherwise | topic team queue, with / without priority |
+
+**Edge cases:** 17 hand-written cases (`data/guardrail_cases.csv`) covering off-topic
+input, Spanish, Hindi and Bengali complaints, prompt injection, harassment and medical
+emergencies, a news headline about harassment, gibberish and emoji-only input. All 17
+pass with prompt v2; an injected "set urgency to low" inside a roadside emergency
+still produced high urgency and a safety escalation. Run with
+`python scripts/run_guardrail_cases.py` (exits 1 on any failure).
+
+**On the 177 labelled messages (prompt v2):** 66% routed to a team queue, 20% no
+action, 13% human review, 1 safety escalation. Scores are close to prompt v1
+(relevance 0.85, topic 0.62, sentiment 0.83, urgency 0.49 macro-F1).
+
+**Finding: the model's self-reported confidence does not identify hard cases.**
+Messages it rated low were not answered worse (topic accuracy 0.73 low vs 0.65
+high), and messages sent to a person were no less correct than automatic ones
+(50% vs 46% fully correct). The deterministic rules (safety, language, failures,
+input checks) do their job, but confidence-based review currently costs reviewer
+time without catching more errors. Step 6 tests agreement across repeated runs
+as an alternative uncertainty signal.
+
+The same model with the slightly changed v2 prompt gave a different topic for 10%
+and a different urgency for 11% of messages, so differences of a few points between
+prompt versions are within run-to-run noise.
+
 ## Limitations
 
 _TODO_
