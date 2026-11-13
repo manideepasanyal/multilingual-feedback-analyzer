@@ -34,3 +34,14 @@ def test_bootstrap_interval_contains_the_point_estimate():
     y_pred = ["a", "b"] * 15 + ["b", "a"] * 5
     low, high = bootstrap_ci(y_true, y_pred, ["a", "b"], n=200)
     assert low <= macro_f1(y_true, y_pred, ["a", "b"]) <= high
+
+
+def test_all_fields_correct_ignores_labels_of_irrelevant_messages():
+    from feedback_analyzer.evaluation import all_fields_correct
+    gold = pd.DataFrame({"is_relevant": ["yes", "no", "yes"], "topic": ["pricing", "", "booking"],
+                         "sentiment": ["negative", "", "neutral"], "urgency": ["low", "", "low"]},
+                        index=["a", "b", "c"])
+    pred = gold.copy()
+    pred.loc["b", "topic"] = "pricing"   # irrelevant anyway: doesn't count
+    pred.loc["c", "urgency"] = "high"    # relevant: counts as wrong
+    assert all_fields_correct(gold, pred).tolist() == [True, True, False]

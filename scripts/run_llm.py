@@ -18,7 +18,8 @@ import numpy as np
 import pandas as pd
 
 from feedback_analyzer.config import MissingConfigError, get_anthropic_api_key
-from feedback_analyzer.evaluation import CLASSES, evaluate, load_gold, summary_table
+from feedback_analyzer.evaluation import CLASSES, evaluate, load_gold, routing_report, summary_table
+from feedback_analyzer.guardrails import route
 from feedback_analyzer.llm_classifier import DEFAULT_MODEL, LLMClassifier
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +27,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def to_row(result) -> dict:
     a = result.analysis
+    routing = route(result)
     return {
+        "route": routing.route.value,
+        "route_reasons": "; ".join(routing.reasons),
+        "confidence": a.confidence.value if a else "",
+        "safety_concern": a.safety_concern if a else "",
         "is_relevant": ("yes" if a.is_relevant else "no") if a else "",
         "language_pred": a.language if a else "",
         "topic": (a.topic or "") if a else "",
@@ -101,6 +107,12 @@ def main() -> None:
             f"## {f}\n\n{results[f]['per_class'].round(2).to_markdown()}\n\n{results[f]['confusion'].to_markdown()}\n"
             for f in CLASSES), encoding="utf-8")
     print(f"\nScores on {len(scorable)} messages without errors:\n{table.to_string()}")
+
+    if pred["confidence"].ne("").any():
+        routes, by_confidence, by_route = routing_report(gold, pred)
+        print(f"\nRoutes:\n{routes.to_string()}")
+        print(f"\nAccuracy by the model's confidence (relevant messages):\n{by_confidence.to_string()}")
+        print(f"\nAll fields correct, automatic vs sent to a person:\n{by_route.to_string()}")
     print(f"\nSaved to {out.relative_to(ROOT)}")
 
 

@@ -97,3 +97,40 @@ def summary_table(results: dict[str, dict]) -> pd.DataFrame:
         }
         for field, r in results.items()
     ]).set_index("field")
+
+
+AUTOMATIC_ROUTES = {"team_queue", "team_queue_priority", "no_action"}
+
+
+def all_fields_correct(gold: pd.DataFrame, pred: pd.DataFrame) -> pd.Series:
+    """Per message: relevance right and, if relevant, topic, sentiment and urgency right."""
+    pred = pred.loc[gold.index]
+    correct = gold["is_relevant"] == pred["is_relevant"]
+    for field in ["topic", "sentiment", "urgency"]:
+        correct &= (gold["is_relevant"] == "no") | (gold[field] == pred[field])
+    return correct
+
+
+def routing_report(gold: pd.DataFrame, pred: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Does the guardrail routing send the right messages to people?
+
+    Returns: share of each route; accuracy by the model's confidence on relevant
+    messages; share of fully correct answers for automatic vs human routes.
+    """
+    pred = pred.loc[gold.index]
+    routes = pred["route"].value_counts().to_frame("n").assign(
+        share=lambda d: (d["n"] / d["n"].sum()).round(2))
+
+    rel = gold["is_relevant"] == "yes"
+    by_confidence = pd.DataFrame({
+        "confidence": pred.loc[rel, "confidence"],
+        **{f"{f}_correct": gold.loc[rel, f] == pred.loc[rel, f] for f in ["topic", "sentiment", "urgency"]},
+    }).groupby("confidence").agg(
+        n=("topic_correct", "size"),
+        **{f"{f}_acc": (f"{f}_correct", "mean") for f in ["topic", "sentiment", "urgency"]},
+    ).round(2).reindex(["high", "medium", "low"]).dropna(how="all")
+
+    correct = all_fields_correct(gold, pred)
+    automatic = pred["route"].isin(AUTOMATIC_ROUTES).map({True: "automatic", False: "to a person"})
+    by_route = correct.groupby(automatic).agg(n="size", all_fields_correct="mean").round(2)
+    return routes, by_confidence, by_route
