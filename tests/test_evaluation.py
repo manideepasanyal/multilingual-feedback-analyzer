@@ -45,3 +45,9 @@ def test_all_fields_correct_ignores_labels_of_irrelevant_messages():
     pred.loc["b", "topic"] = "pricing"   # irrelevant anyway: doesn't count
     pred.loc["c", "urgency"] = "high"    # relevant: counts as wrong
     assert all_fields_correct(gold, pred).tolist() == [True, True, False]
+
+
+def test_macro_f1_ignores_classes_absent_from_both_labels_and_predictions():
+    # Only two of six possible topics occur; the other four must not count as F1 = 0.
+    classes = ["pricing", "booking", "other", "staff_service", "delays_pickup", "vehicle_condition"]
+    assert macro_f1(["pricing", "booking"], ["pricing", "booking"], classes) == 1.0

@@ -40,7 +40,14 @@ def load_gold(root: Path = Path(".")) -> pd.DataFrame:
 
 
 def macro_f1(y_true, y_pred, classes) -> float:
-    return f1_score(y_true, y_pred, labels=classes, average="macro", zero_division=0)
+    """Average F1 over the classes that actually occur (in the labels or the predictions).
+
+    Averaging over all possible classes would count a class with no examples in
+    this subset (e.g. a bootstrap sample without any "pricing" message) as F1 = 0
+    and drag the score down for no reason.
+    """
+    present = [c for c in classes if c in set(y_true) | set(y_pred)]
+    return f1_score(y_true, y_pred, labels=present, average="macro", zero_division=0)
 
 
 def bootstrap_ci(y_true, y_pred, classes, n: int = 1000, seed: int = SEED) -> tuple[float, float]:
@@ -134,3 +141,28 @@ def routing_report(gold: pd.DataFrame, pred: pd.DataFrame) -> tuple[pd.DataFrame
     automatic = pred["route"].isin(AUTOMATIC_ROUTES).map({True: "automatic", False: "to a person"})
     by_route = correct.groupby(automatic).agg(n="size", all_fields_correct="mean").round(2)
     return routes, by_confidence, by_route
+
+
+def paired_bootstrap(gold: pd.DataFrame, pred_a: pd.DataFrame, pred_b: pd.DataFrame, field: str,
+                     n: int = 2000, seed: int = SEED) -> dict:
+    """Macro-F1 difference (b - a) on the SAME messages, with a 95% interval.
+
+    Both systems answered the same test messages, so we resample messages and
+    recompute the difference each time. That is more powerful than comparing two
+    separate intervals, which can overlap even when one system is clearly better.
+    """
+    rows = gold if field == "is_relevant" else gold[gold["is_relevant"] == "yes"]
+    y_true = rows[field].to_numpy()
+    a, b = pred_a.loc[rows.index, field].to_numpy(), pred_b.loc[rows.index, field].to_numpy()
+    classes = CLASSES[field]
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n):
+        idx = rng.integers(0, len(y_true), len(y_true))
+        diffs.append(macro_f1(y_true[idx], b[idx], classes) - macro_f1(y_true[idx], a[idx], classes))
+    diffs = np.asarray(diffs)
+    return {
+        "diff": macro_f1(y_true, b, classes) - macro_f1(y_true, a, classes),
+        "ci": (float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))),
+        "share_b_better": float((diffs > 0).mean()),
+    }
