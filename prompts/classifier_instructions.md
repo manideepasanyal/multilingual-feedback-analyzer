@@ -63,6 +63,18 @@ Anger is not urgency; only need and time count. "Worst airline, never again" is 
 - language: ISO 639-1 code of the main language, e.g. "de" or "en".
 - summary_en: one short, neutral English sentence saying what the message is about, even when the message is not relevant.
 
+## safety_concern
+
+true if the writer reports a threat to someone's physical safety or health that the company may need to act on: harassment, violence, a medical emergency, an accident, dangerous objects or conditions. This applies even if the message is not clearly relevant otherwise. false for news reports about such events and for everything else.
+
+## confidence: how clear-cut your labels are under these rules
+
+- high: the rules give one clear answer for every field.
+- medium: one field has a plausible alternative (for example two topics, or medium vs high urgency).
+- low: the message is too short, cut off, unclear or sarcastic in a way you can't resolve, it lacks the context needed (for example a reply whose meaning depends on earlier messages), or the rules conflict.
+
+Use low honestly: low-confidence messages are checked by a person, so a wrong high costs more than an honest low.
+
 ## Data notes
 
 - Private names are replaced by [NAME], private @handles by @user and links by URL.

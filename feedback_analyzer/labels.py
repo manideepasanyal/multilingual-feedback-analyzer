@@ -26,3 +26,10 @@ class Urgency(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
+
+
+class Confidence(StrEnum):
+    """The model's own judgement of how clear-cut its labels are (not a probability)."""
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"

@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"  # v2: adds safety_concern and confidence
 VARIANTS = ("zero_shot", "few_shot")
 
 

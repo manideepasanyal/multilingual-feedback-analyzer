@@ -12,7 +12,7 @@ Two layers of protection:
 import anthropic
 from pydantic import BaseModel, Field, model_validator
 
-from feedback_analyzer.labels import Sentiment, Topic, Urgency
+from feedback_analyzer.labels import Confidence, Sentiment, Topic, Urgency
 
 
 class FeedbackAnalysis(BaseModel):
@@ -31,6 +31,13 @@ class FeedbackAnalysis(BaseModel):
     summary_en: str = Field(
         max_length=300,
         description="One short English sentence summarising the message.")
+    safety_concern: bool = Field(
+        description="True if the writer reports a threat to someone's physical safety or health "
+                    "that the company may need to act on (harassment, violence, medical emergency, "
+                    "accident, dangerous objects). False for news reports.")
+    # Last on purpose: the model rates its confidence after committing to its labels.
+    confidence: Confidence = Field(
+        description="How clear-cut the labels are under the rules: high, medium or low.")
 
     @model_validator(mode="after")
     def labels_match_relevance(self) -> "FeedbackAnalysis":

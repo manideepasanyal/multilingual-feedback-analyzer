@@ -10,7 +10,8 @@ import pytest
 from feedback_analyzer.llm_classifier import LLMClassifier, Usage
 
 VALID = {"is_relevant": True, "language": "en", "topic": "pricing", "sentiment": "negative",
-         "urgency": "low", "summary_en": "Customer complains about a fee."}
+         "urgency": "low", "summary_en": "Customer complains about a fee.",
+         "safety_concern": False, "confidence": "high"}
 INVALID = {**VALID, "topic": None}  # relevant but no topic: breaks the cross-field rule
 
 

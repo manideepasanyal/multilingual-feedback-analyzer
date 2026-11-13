@@ -9,10 +9,12 @@ VALID_RELEVANT = {
     "is_relevant": True, "language": "de", "topic": "delays_pickup",
     "sentiment": "negative", "urgency": "high",
     "summary_en": "Connecting train missed; customer stuck in Fulda.",
+    "safety_concern": False, "confidence": "high",
 }
 VALID_IRRELEVANT = {
     "is_relevant": False, "language": "de", "topic": None, "sentiment": None,
     "urgency": None, "summary_en": "News report about a planned strike.",
+    "safety_concern": False, "confidence": "high",
 }
 
 

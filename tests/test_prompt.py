@@ -41,4 +41,4 @@ def test_message_cannot_close_its_tag_early():
 
 def test_prompt_id_differs_between_variants():
     assert prompt_id("few_shot") != prompt_id("zero_shot")
-    assert prompt_id("few_shot").startswith("v1-few_shot-")
+    assert prompt_id("few_shot").startswith("v2-few_shot-")
