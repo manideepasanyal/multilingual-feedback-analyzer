@@ -104,3 +104,15 @@ def test_second_call_for_same_text_comes_from_cache(tmp_path):
 def test_cost_uses_cached_and_uncached_token_prices():
     usage = Usage(input_tokens=1_000_000, cache_read_tokens=1_000_000, output_tokens=1_000_000)
     assert usage.cost_usd("claude-haiku-5-5") == pytest.approx(0.10 + 0.01 + 0.50)
+
+
+def test_samples_of_the_same_text_are_separate_api_calls(tmp_path):
+    client = FakeClient(fake_response(VALID), fake_response({**VALID, "urgency": "high"}))
+    classifier = make_classifier(client, tmp_path)
+
+    first = classifier.classify("$35 for a bag?!", sample=0)
+    repeat = classifier.classify("$35 for a bag?!", sample=1)
+
+    assert len(client.requests) == 2 and not repeat.from_cache
+    assert (first.analysis.urgency, repeat.analysis.urgency) == ("low", "high")
+    assert classifier.classify("$35 for a bag?!", sample=1).from_cache  # each sample is cached

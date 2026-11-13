@@ -19,36 +19,20 @@ import pandas as pd
 
 from feedback_analyzer.config import MissingConfigError, get_anthropic_api_key
 from feedback_analyzer.evaluation import CLASSES, evaluate, load_gold, routing_report, summary_table
-from feedback_analyzer.guardrails import route
 from feedback_analyzer.llm_classifier import DEFAULT_MODEL, LLMClassifier
+from feedback_analyzer.runs import RunConfig, run
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def to_row(result) -> dict:
-    a = result.analysis
-    routing = route(result)
-    return {
-        "route": routing.route.value,
-        "route_reasons": "; ".join(routing.reasons),
-        "confidence": a.confidence.value if a else "",
-        "safety_concern": a.safety_concern if a else "",
-        "is_relevant": ("yes" if a.is_relevant else "no") if a else "",
-        "language_pred": a.language if a else "",
-        "topic": (a.topic or "") if a else "",
-        "sentiment": (a.sentiment or "") if a else "",
-        "urgency": (a.urgency or "") if a else "",
-        "summary_en": a.summary_en if a else "",
-        "error": result.error or "",
-        "attempts": result.attempts,
-        "from_cache": result.from_cache,
-        "latency_s": result.latency_s,
-        "cost_usd": result.cost_usd,
-        "input_tokens": result.usage.input_tokens,
-        "cache_read_tokens": result.usage.cache_read_tokens,
-        "cache_write_tokens": result.usage.cache_write_tokens,
-        "output_tokens": result.usage.output_tokens,
-    }
+def print_progress(total: int):
+    def show(i, msg_id, result):
+        a = result.analysis
+        shown = (f"{a.is_relevant!s:5} {a.topic or '-':17} {a.sentiment or '-':8} {a.urgency or '-':6}"
+                 if a else f"ERROR {result.error}")
+        print(f"[{i:3}/{total}] {msg_id} {shown} {result.latency_s:5.2f}s"
+              f"{' (cache)' if result.from_cache else ''}")
+    return show
 
 
 def main() -> None:
@@ -71,17 +55,8 @@ def main() -> None:
     run_name = f"{args.model}__{classifier.prompt_id}__{args.effort}"
     print(f"Run {run_name} on {len(gold)} messages\n")
 
-    rows = {}
-    for i, (msg_id, text) in enumerate(gold["text"].items(), 1):
-        result = classifier.classify(text)
-        rows[msg_id] = to_row(result)
-        a = result.analysis
-        shown = (f"{a.is_relevant!s:5} {a.topic or '-':17} {a.sentiment or '-':8} {a.urgency or '-':6}"
-                 if a else f"ERROR {result.error}")
-        print(f"[{i:3}/{len(gold)}] {msg_id} {shown} {result.latency_s:5.2f}s"
-              f"{' (cache)' if result.from_cache else ''}")
-
-    pred = pd.DataFrame.from_dict(rows, orient="index")
+    config = RunConfig(model=args.model, variant=args.variant, effort=args.effort)
+    pred = run(config, gold["text"], classifier=classifier, progress=print_progress(len(gold)))
     fresh = pred[~pred["from_cache"]]
     failed = pred[pred["error"] != ""]
 

@@ -96,14 +96,18 @@ class LLMClassifier:
         self.prompt_id = prompt_id(variant)
         self.cache_dir = cache_dir
 
-    def _cache_path(self, text: str) -> Path | None:
+    def _cache_path(self, text: str, sample: int) -> Path | None:
         if self.cache_dir is None:
             return None
-        key = hashlib.sha256(f"{self.model}|{self.prompt_id}|{self.effort}|{text}".encode()).hexdigest()
-        return self.cache_dir / f"{key}.json"
+        key = f"{self.model}|{self.prompt_id}|{self.effort}|{text}"
+        if sample:  # sample 0 keeps the original key, so existing cache entries stay valid
+            key += f"|sample={sample}"
+        return self.cache_dir / f"{hashlib.sha256(key.encode()).hexdigest()}.json"
 
-    def classify(self, text: str) -> ClassificationResult:
-        path = self._cache_path(text)
+    def classify(self, text: str, sample: int = 0) -> ClassificationResult:
+        """Classify one message. `sample` > 0 forces an independent call for the same
+        text (cached separately), which the consistency test needs."""
+        path = self._cache_path(text, sample)
         if path and path.exists():
             cached = ClassificationResult.from_json(path.read_text(encoding="utf-8"))
             cached.from_cache = True
