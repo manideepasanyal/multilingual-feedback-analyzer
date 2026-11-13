@@ -111,6 +111,40 @@ What the baseline can't learn, because its training labels define the task diffe
   categories, not rebooking or reservation problems.
 - **Urgency:** no training labels exist anywhere; the baseline always says "low".
 
+### LLM classifier (step 4)
+
+Claude Haiku 5.5, effort `low`, few-shot prompt `v1` (label definitions from the
+labelling guide plus 10 invented examples), structured output validated with
+Pydantic. Reproduce with `python scripts/run_llm.py`.
+
+| Field | Baseline macro-F1 (95% CI) | LLM macro-F1 (95% CI) | LLM German | LLM English |
+|---|---|---|---|---|
+| relevance | 0.50 (0.44–0.59) | **0.82** (0.74–0.88) | 0.77 | 0.82 |
+| topic | 0.44 (0.35–0.53) | **0.65** (0.56–0.73) | 0.62 | 0.64 |
+| sentiment | 0.64 (0.52–0.73) | **0.83** (0.76–0.89) | 0.71 | 0.90 |
+| urgency | 0.23 (0.20–0.26) | **0.55** (0.46–0.64) | 0.57 | 0.53 |
+
+| | Baseline | LLM |
+|---|---|---|
+| Valid answers | 177 / 177 | 177 / 177, no retries needed |
+| Latency per message | ~1 ms | 1.34 s mean, 2.37 s p95 |
+| Cost per 1,000 messages | $0 (CPU) | $0.12 (prompt cache read on every call after the first) |
+
+The confidence intervals don't overlap on any field. The biggest gains are where the
+baseline's training labels defined the task differently: relevance and German sentiment
+(0.29 → 0.71). The model gets the guide's definitions directly in the prompt.
+
+Main disagreement patterns, to be sorted into model errors, label errors and
+ambiguous cases in step 6:
+- **Relevance:** 21 of 52 German messages I labelled irrelevant were called relevant;
+  20 of them are from the customer-like top-up. Some are model errors (a request on
+  a classifieds board), others look like inconsistent labels (a complaint to
+  @DB_Bahn about a missing announcement labelled irrelevant).
+- **Topic:** staff_service is often predicted as delays_pickup when a delay is the
+  background of a staff complaint (10 of 39).
+- **Urgency:** the model is more conservative; 21 of 33 high-urgency messages
+  were rated medium. "Trip within 24 hours" often can't be judged from the text.
+
 ## Limitations
 
 _TODO_
