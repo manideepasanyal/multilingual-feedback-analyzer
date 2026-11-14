@@ -74,9 +74,32 @@ set, this class is also the least reliable to measure.
 
 ## 6. Label noise (blind re-labelling)
 
-_Pending: 40 messages (25 disagreements, 15 agreements as a control) re-labelled
-without seeing old labels or model answers. Results will show my self-agreement
-(Cohen's kappa) and whether disagreements were mostly my errors or the model's._
+40 messages (25 where the model disagreed with my label, 15 where it agreed as a
+control), shuffled under new ids and re-labelled one week later without seeing my
+old labels or the model's answers. Scored with `python scripts/score_relabel.py`.
+
+| Field | Self-agreement, all 40 | Cohen's kappa | Self-agreement, control 15 | Model vs my labels, all 177 (kappa) |
+|---|---|---|---|---|
+| relevance | 90% | 0.62 | 93% | 0.71 |
+| topic | 57% | 0.49 | 80% | 0.56 |
+| sentiment | 78% | 0.61 | 87% | 0.69 |
+| urgency | 62% | 0.48 | 73% | 0.48 |
+
+- I changed at least one label on **72%** of the disagreement messages, but also
+  on **40%** of the control messages: there is substantial noise even where the
+  model and I originally agreed.
+- Where my old label and the model differed, my new label sided with **my old
+  label 43%**, **the model 39%** and **neither 17%** of the time. Roughly half of
+  the measured "model errors" are not clear model errors.
+- The model agrees with my labels about as well as I agree with myself (kappa 0.48
+  to 0.71 vs 0.48 to 0.62). The 40 messages were chosen to include many hard cases,
+  so my self-agreement on a random sample would be higher; with n = 40 these are
+  rough estimates.
+
+**Conclusion:** topic and urgency are partly ambiguous under the current guide, and
+my single-annotator labels are noisy. The reported scores are a lower bound on
+the model's real quality, and further gains need a sharper guide (or a second
+annotator and adjudication) as much as a better prompt.
 
 ## What I would change next, and how to do it honestly
 

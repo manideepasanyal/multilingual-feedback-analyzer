@@ -219,6 +219,12 @@ confidence does not separate them (48% vs 47%). **Disagreement between runs is
 the useful uncertainty signal**; the review rule should be based on it, at the price
 of extra calls per message.
 
+**Label noise:** a blind re-labelling of 40 messages a week later gave a self-agreement
+(Cohen's kappa) of 0.48–0.62 per field, about the same as the model's agreement with
+my labels (0.48–0.71). On messages where the model and I disagreed, my new label sided
+with my old label 43% of the time and with the model 39%. Part of the measured error
+is label noise and ambiguity in the guide, so the scores above are a lower bound.
+
 ## Limitations
 
 _TODO_
