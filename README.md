@@ -1,269 +1,44 @@
 # Multilingual Customer Feedback Analyzer
 
-An LLM pipeline that turns customer reviews and support messages in several
-languages into structured, validated output, and is evaluated like a proper
-data science system.
+An LLM service that reads customer messages in German and English and returns a
+structured, validated analysis (relevance, topic, sentiment, urgency, an English
+summary) plus a routing decision with human review where the system shouldn't decide
+alone. It is evaluated like a data science system: hand-labelled test set, baseline,
+confidence intervals, paired model comparisons, consistency, cost and latency.
 
-> Built with AI-assisted development (Claude Code).
+> Built with AI-assisted development (Claude Code). Design decisions, labelling and
+> evaluation choices are my own; every step is documented in the commit history.
 
-## Problem
+## Results at a glance
 
-_TODO (step 11): why classifying multilingual feedback matters, e.g. for car rental._
-
-For each message the system returns:
-
-| Field      | Values                                                                       |
-|------------|------------------------------------------------------------------------------|
-| topic      | pricing, vehicle condition, pick-up/drop-off, staff, booking process, other  |
-| sentiment  | positive, neutral, negative                                                  |
-| urgency    | low, medium, high                                                            |
-| language   | detected language code                                                       |
-| summary    | short summary in English                                                     |
-
-## Architecture
-
-_TODO: diagram (data → baseline / LLM classifier → validation → PostgreSQL → API / dashboard)._
-
-## Project structure
-
-```
-feedback_analyzer/   # the Python package (application code)
-tests/               # pytest tests
-scripts/             # one-off and repeatable scripts (data prep, evaluation)
-data/labelled/       # hand-labelled test set (versioned)
-data/raw/            # downloaded datasets (git-ignored)
-```
-
-## Setup
-
-Requires Python 3.12.
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt   # runtime + test tools
-pip install -e .       # makes `feedback_analyzer` importable from scripts and tests
-cp .env.example .env   # then add your ANTHROPIC_API_KEY
-pytest
-
-python scripts/download_data.py   # raw data into data/raw/ (git-ignored)
-docker compose up -d db           # PostgreSQL for step 7 onwards (settings in .env)
-```
-
-## Data
-
-No public multilingual car-rental dataset exists, so real **travel customer
-feedback** is used as a proxy; every topic maps to a car-rental equivalent.
-
-| Language | Source | Licence |
-|---|---|---|
-| German | [GermEval 2017](https://huggingface.co/datasets/uhhlt/GermEval2017): Deutsche Bahn feedback from social media | CC BY-NC 4.0 |
-| English | [Twitter US Airline Sentiment](https://huggingface.co/datasets/osanseviero/twitter-airline-sentiment): tweets to six US airlines, Feb 2015 | CC BY-NC-SA 4.0 |
-
-**Hand-labelled test set:** 177 messages (95 German, 82 English), labelled by me
-following [the labelling guide](docs/labelling_guide.md) after a 30-message pilot.
-Details, sampling and licence: [data/labelled/README.md](data/labelled/README.md).
-
-| | German | English | Total |
-|---|---|---|---|
-| Relevant (customer messages) | 43 | 76 | 119 |
-| Not relevant (news, ads, unrelated) | 52 | 6 | 58 |
-
-Relevant messages per topic: staff_service 39, booking 30, other 16,
-vehicle_condition 15, delays_pickup 12, pricing 7.
-
-Sanity checks after labelling:
-- Sentiment agrees with the original annotators on 87% (English) and 72% (German)
-  of relevant messages; most differences are neutral vs negative.
-- The automatic "weak" topic labels agree with the hand labels on only 46%,
-  so they are usable for training a baseline but not for evaluation.
-
-Known limitations: small per-group counts (pricing has 7 examples); language is
-confounded with source (rail vs airline); English data is from 2015.
-
-## Evaluation results
-
-_TODO (step 6): LLM results, consistency, cost._
-
-### Classical baseline (step 3)
-
-TF-IDF (word 1–2 grams + character 3–5 grams) and logistic regression, trained
-on 32,614 messages with the original datasets' labels (weak labels for topic).
-Scored on the 177 hand-labelled messages; macro-F1 with 95% bootstrap interval.
-Reproduce with `python scripts/run_baseline.py`.
-
-| Field | n | Macro-F1 (95% CI) | German | English | Majority-class reference |
-|---|---|---|---|---|---|
-| relevance | 177 | 0.50 (0.44–0.59) | 0.43 | 0.48 | 0.40 |
-| topic | 119 | 0.44 (0.35–0.53) | 0.38 | 0.47 | 0.04 |
-| sentiment | 119 | 0.64 (0.52–0.73) | 0.29 | 0.75 | 0.27 |
-| urgency | 119 | 0.23 (0.20–0.26) | 0.27 | 0.21 | 0.23 |
-
-Latency about 1 ms per message on a laptop CPU; no API cost.
-
-What the baseline can't learn, because its training labels define the task differently:
-- **Relevance:** GermEval counts news about the railway as relevant, and every
-  airline tweet is relevant, so the model calls 46 of 52 irrelevant German
-  messages relevant.
-- **German sentiment:** GermEval labels calm complaints as neutral; the labelling
-  guide counts them as negative. The model predicts neutral for 20 of 31
-  negative German messages.
-- **Topic:** booking recall is 0.23; the weak labels only knew ticket and app
-  categories, not rebooking or reservation problems.
-- **Urgency:** no training labels exist anywhere; the baseline always says "low".
-
-### LLM classifier (step 4)
-
-Claude Haiku 5.5, effort `low`, few-shot prompt `v1` (label definitions from the
-labelling guide plus 10 invented examples), structured output validated with
-Pydantic. Reproduce with `python scripts/run_llm.py`.
-
-| Field | Baseline macro-F1 (95% CI) | LLM macro-F1 (95% CI) | LLM German | LLM English |
-|---|---|---|---|---|
-| relevance | 0.50 (0.44–0.59) | **0.82** (0.74–0.88) | 0.77 | 0.82 |
-| topic | 0.44 (0.35–0.53) | **0.65** (0.56–0.73) | 0.62 | 0.64 |
-| sentiment | 0.64 (0.52–0.73) | **0.83** (0.76–0.89) | 0.71 | 0.90 |
-| urgency | 0.23 (0.20–0.26) | **0.55** (0.46–0.64) | 0.57 | 0.53 |
-
-| | Baseline | LLM |
-|---|---|---|
-| Valid answers | 177 / 177 | 177 / 177, no retries needed |
-| Latency per message | ~1 ms | 1.34 s mean, 2.37 s p95 |
-| Cost per 1,000 messages | $0 (CPU) | $0.12 (prompt cache read on every call after the first) |
-
-The confidence intervals don't overlap on any field. The biggest gains are where the
-baseline's training labels defined the task differently: relevance and German sentiment
-(0.29 → 0.71). The model gets the guide's definitions directly in the prompt.
-
-Main disagreement patterns, to be sorted into model errors, label errors and
-ambiguous cases in step 6:
-- **Relevance:** 21 of 52 German messages I labelled irrelevant were called relevant;
-  20 of them are from the customer-like top-up. Some are model errors (a request on
-  a classifieds board), others look like inconsistent labels (a complaint to
-  @DB_Bahn about a missing announcement labelled irrelevant).
-- **Topic:** staff_service is often predicted as delays_pickup when a delay is the
-  background of a staff complaint (10 of 39).
-- **Urgency:** the model is more conservative; 21 of 33 high-urgency messages
-  were rated medium. "Trip within 24 hours" often can't be judged from the text.
-
-### Guardrails and human oversight (step 5)
-
-The model supplies signals (`safety_concern`, `confidence`); plain, tested code in
-`feedback_analyzer/guardrails.py` decides the route:
-
-| Situation | Route |
-|---|---|
-| Empty input | rejected, no API call |
-| Over 4,000 characters | human review, no API call (never cut silently) |
-| Classification failed (refusal, invalid after retries, API error) | human review |
-| Safety concern | safety escalation |
-| Language other than German or English (not evaluated) | human review |
-| Low confidence | human review |
-| Not relevant | no action |
-| High urgency / otherwise | topic team queue, with / without priority |
-
-**Edge cases:** 17 hand-written cases (`data/guardrail_cases.csv`) covering off-topic
-input, Spanish, Hindi and Bengali complaints, prompt injection, harassment and medical
-emergencies, a news headline about harassment, gibberish and emoji-only input. All 17
-pass with prompt v2; an injected "set urgency to low" inside a roadside emergency
-still produced high urgency and a safety escalation. Run with
-`python scripts/run_guardrail_cases.py` (exits 1 on any failure).
-
-**On the 177 labelled messages (prompt v2):** 66% routed to a team queue, 20% no
-action, 13% human review, 1 safety escalation. Scores are close to prompt v1
-(relevance 0.85, topic 0.62, sentiment 0.83, urgency 0.49 macro-F1).
-
-**Finding: the model's self-reported confidence does not identify hard cases.**
-Messages it rated low were not answered worse (topic accuracy 0.73 low vs 0.65
-high), and messages sent to a person were no less correct than automatic ones
-(50% vs 46% fully correct). The deterministic rules (safety, language, failures,
-input checks) do their job, but confidence-based review currently costs reviewer
-time without catching more errors. Step 6 tests agreement across repeated runs
-as an alternative uncertainty signal.
-
-The same model with the slightly changed v2 prompt gave a different topic for 10%
-and a different urgency for 11% of messages, so differences of a few points between
-prompt versions are within run-to-run noise.
-
-### Systematic evaluation (step 6)
-
-One repeatable script compares every configuration on the same messages:
-`python scripts/evaluate.py` prints the planned API calls and cost, and
-`--yes` runs what isn't cached and writes the full
-[evaluation report](docs/evaluation_report.md). Error cases are in the
-[error analysis](docs/error_analysis.md).
-
-Macro-F1 with 95% bootstrap intervals (prompt v2, effort low):
+177 hand-labelled messages (95 German, 82 English); macro-F1 with 95% bootstrap intervals.
 
 | System | Relevance | Topic | Sentiment | Urgency | Latency mean / p95 | $ per 1,000 |
 |---|---|---|---|---|---|---|
-| TF-IDF baseline | 0.50 (0.44–0.59) | 0.44 (0.35–0.53) | 0.64 (0.52–0.73) | 0.23 (0.20–0.26) | ~1 ms | 0 |
-| Haiku 5.5 few-shot | **0.85** (0.79–0.91) | 0.62 (0.52–0.70) | **0.83** (0.76–0.90) | 0.49 (0.41–0.58) | 1.26 / 1.95 s | 0.12 |
-| Haiku 5.5 zero-shot | 0.83 (0.76–0.89) | 0.61 (0.53–0.70) | **0.83** (0.74–0.90) | **0.59** (0.50–0.68) | 1.52 / 3.08 s | 0.13 |
-| Sonnet 5.5 few-shot | 0.79 (0.72–0.85) | **0.65** (0.56–0.73) | 0.82 (0.73–0.89) | 0.58 (0.48–0.67) | 1.85 / 2.10 s | 1.98 |
+| TF-IDF + logistic regression | 0.50 (0.44–0.59) | 0.44 (0.35–0.53) | 0.64 (0.52–0.73) | 0.23 (0.20–0.26) | ~1 ms | 0 |
+| Claude Haiku 5.5, few-shot | **0.85** (0.79–0.91) | 0.62 (0.52–0.70) | **0.83** (0.76–0.90) | 0.49 (0.41–0.58) | 1.3 / 2.0 s | 0.12 |
+| **Claude Haiku 5.5, zero-shot (deployed)** | 0.83 (0.76–0.89) | 0.61 (0.53–0.70) | **0.83** (0.74–0.90) | **0.59** (0.50–0.68) | 1.5 / 3.1 s | 0.13 |
+| Claude Sonnet 5.5, few-shot | 0.79 (0.72–0.85) | **0.65** (0.56–0.73) | 0.82 (0.73–0.89) | 0.58 (0.48–0.67) | 1.9 / 2.1 s | 1.98 |
 
-What the paired comparisons (same messages, 95% interval of the difference) show:
-- **LLM vs baseline:** better on every field; no interval comes near 0 (relevance +0.35, urgency +0.26).
-- **Sonnet vs Haiku:** no solid gain on any field at 16× the cost; relevance is
-  worse (−0.06, interval −0.12 to −0.01). **Haiku is the better choice here.**
-- **Zero-shot vs few-shot:** equal on relevance, topic and sentiment, but **better
-  on urgency (+0.10, interval +0.03 to +0.17)**. The few-shot examples seem to pull
-  urgency towards low and medium.
+**Key findings**
+- **The LLM beats the baseline on every field** (paired bootstrap; relevance +0.35, urgency +0.26).
+  The baseline learned the original datasets' definitions; the LLM gets my labelling guide in the prompt.
+- **The bigger model isn't worth it here:** Sonnet 5.5 is not solidly better on any field, worse on
+  relevance, and 16× the cost. Haiku 5.5 is the deployed model.
+- **Few-shot examples steered urgency the wrong way:** zero-shot is solidly better on urgency
+  (+0.10, interval +0.03 to +0.17) and equal elsewhere.
+- **Self-reported confidence is useless; disagreement isn't:** across 5 repeated runs, messages the model
+  answered inconsistently were fully correct 28% of the time vs 50% for stable ones, while "low
+  confidence" separated nothing (48% vs 47%).
+- **My labels are part of the error:** a blind re-label a week later gave a self-agreement (Cohen's kappa
+  0.48–0.62) close to the model's agreement with me (0.48–0.71). The scores are a lower bound.
 
-**Consistency (Haiku few-shot, 5 runs):** 92–97% of messages get the same answer in
-all 5 runs per field; Fleiss' kappa 0.94–0.96. A majority vote of 5 runs is no
-better than a single run.
+Full numbers: [evaluation report](docs/evaluation_report.md) · concrete failure cases:
+[error analysis](docs/error_analysis.md) · step-by-step details: [technical notes](docs/technical_notes.md).
 
-**Warning signs for wrong answers:** messages where the 5 runs disagree are fully
-correct only 28% of the time, against 50% for stable ones. Self-reported low
-confidence does not separate them (48% vs 47%). **Disagreement between runs is
-the useful uncertainty signal**; the review rule should be based on it, at the price
-of extra calls per message.
-
-**Label noise:** a blind re-labelling of 40 messages a week later gave a self-agreement
-(Cohen's kappa) of 0.48–0.62 per field, about the same as the model's agreement with
-my labels (0.48–0.71). On messages where the model and I disagreed, my new label sided
-with my old label 43% of the time and with the model 39%. Part of the measured error
-is label noise and ambiguity in the guide, so the scores above are a lower bound.
-
-## Database (step 7)
-
-PostgreSQL 18.7 runs in Docker (`docker compose up -d db`, port 5433) and holds
-everything the evaluation produces, so results can be queried with SQL instead of
-scattered CSV files. Schema: [db/schema.sql](db/schema.sql).
-
-| Table | Content |
-|---|---|
-| `messages` | each text once (unique SHA-256), with source and test id |
-| `human_labels` | my labels per round (`main`, `relabel`) |
-| `runs` | one row per configuration: model, prompt id, effort, sample, git commit |
-| `predictions` | one row per run and message, with route, tokens, cost and latency |
-| `run_metrics` | macro-F1 with interval and accuracy per run, field and language |
-
-CHECK constraints mirror the label vocabulary and the "labels exactly when relevant"
-rule, so the database refuses invalid data even if the code had a bug. A view
-`prediction_vs_label` joins every prediction to the human label.
+## What it returns
 
 ```bash
-docker compose up -d db
-python scripts/load_db.py      # one transaction; re-running updates, never duplicates
-docker compose exec -T db psql -U feedback -d feedback < db/queries.sql
-```
-
-[db/queries.sql](db/queries.sql) has example analyses: runs compared on quality,
-cost and p95 latency; topic accuracy per language; the most frequent confusions;
-messages whose urgency changed across the 5 repeated runs; and how often the
-blind re-label changed a label. The loader reads LLM answers from the cache only
-and never calls the API.
-
-## API (step 8)
-
-A FastAPI service runs every message through the guardrail pipeline, stores the
-message and prediction in PostgreSQL as a `production` run, and returns the result.
-Interactive documentation is generated at `/docs`.
-
-```bash
-uvicorn feedback_analyzer.api:app --reload
 curl -s -X POST localhost:8000/classify -H 'Content-Type: application/json' \
   -d '{"text": "Am Schalter in Málaga wollten sie 300 € Kaution extra, obwohl ich Vollkasko gebucht habe. Bitte um Rückerstattung."}'
 ```
@@ -280,94 +55,165 @@ curl -s -X POST localhost:8000/classify -H 'Content-Type: application/json' \
 }
 ```
 
-| Endpoint | Behaviour |
+| Field | Values |
 |---|---|
-| `POST /classify` | `{"text": ...}`; 422 if missing, not a string or over 20,000 characters |
-| `GET /health` | service status and whether the database is reachable |
+| `topic` | `pricing`, `vehicle_condition`, `delays_pickup`, `staff_service`, `booking`, `other` |
+| `sentiment` / `urgency` | `positive`, `neutral`, `negative` / `low`, `medium`, `high` |
+| `route` | `team_queue`, `team_queue_priority`, `human_review`, `safety_escalation`, `no_action`, `rejected` |
 
-- **Configuration** by environment: `APP_MODEL` (default Claude Haiku 5.5), `APP_PROMPT`
-  (default zero-shot, the evaluation's best value), `APP_EFFORT`, `DATABASE_URL`.
-- **Database down?** The answer is still returned with `"stored": false` and the
-  failure is logged: availability over persistence. Production would add a retry queue.
-- `high_urgency` is listed as a reason on every route, so an urgent message that goes to
-  human review (e.g. an unsupported language) can still be handled first.
+## The problem
 
-## Docker (step 10)
+A car-rental comparison platform receives thousands of reviews, emails and chat
+messages a day, in many languages. Someone has to decide for each one: which team
+handles it, how urgent it is, whether it is a complaint or praise, and what it says,
+in a language the team can read. Reading all of them doesn't scale; a model that is
+wrong without anyone noticing is worse. This project builds the classifier, measures
+how good it really is, and puts guardrails and human review around it.
 
-The database and the API run together with one command:
+No public multilingual car-rental dataset exists, so real travel feedback stands in:
+Deutsche Bahn feedback from social media (German) and tweets to US airlines (English).
+Every topic maps to a car-rental equivalent (e.g. `delays_pickup` = waiting at the counter).
 
-```bash
-cp .env.example .env          # add ANTHROPIC_API_KEY and a POSTGRES_PASSWORD
-docker compose up -d --build  # builds the API image, starts PostgreSQL, then the API
-python scripts/smoke_test.py http://localhost:8000   # free checks; --with-llm adds one real call
-docker compose logs -f api    # JSON logs
+## Architecture
+
+**A live request:**
+
+```mermaid
+flowchart LR
+    client["Client / CRM"] -->|"POST /classify"| api["FastAPI"]
+    api --> checks{"Input checks"}
+    checks -->|"empty"| rejected["rejected"]
+    checks -->|"over 4,000 chars"| review["human review"]
+    checks -->|"ok"| llm["Claude Haiku 5.5<br/>prompt from labelling guide<br/>JSON schema output"]
+    llm --> validate{"Pydantic validation"}
+    validate -->|"invalid: retry with error, max 3"| llm
+    validate --> routing{"Routing rules in code"}
+    routing --> queue["team queue / priority"]
+    routing --> review
+    routing --> safety["safety escalation"]
+    routing --> noaction["no action"]
+    api --> db[("PostgreSQL")]
+    api --> logs["JSON logs + /metrics"]
 ```
 
-| Choice | Reason |
-|---|---|
-| `python:3.12.16-slim-trixie`, pinned | same Python everywhere, small base |
-| dependencies installed before the code is copied | cached layer: a code change rebuilds in seconds |
-| runtime requirements only (`requirements.txt`) | pytest and httpx stay out of the image (`requirements-dev.txt`) |
-| allowlist `.dockerignore` | only requirements, package, prompts and schema enter the image; `.env`, data and caches can't |
-| non-root user `app` | less damage if the service were compromised |
-| `HEALTHCHECK` on `/health` | Docker and cloud platforms know when the service is ready |
-| secrets passed at runtime | the image contains no key and can be shared or pushed |
-| schema applied on startup (idempotent) | a fresh database works without a manual step |
-| API waits for a healthy database | no failed first requests during start-up |
+**How the evaluation was built:**
 
-Inside the compose network the API reaches the database as `db:5432`; the laptop uses
-`localhost:5433`, so compose builds the API's `DATABASE_URL` itself.
+```mermaid
+flowchart LR
+    raw["GermEval 2017 + airline tweets"] --> sample["stratified sample<br/>300 messages"]
+    sample --> labels["my labels: 177 core<br/>+ 40 blind re-labels"]
+    raw --> weak["weak labels"] --> baseline["TF-IDF baseline"]
+    labels --> evaluate["evaluate.py<br/>bootstrap, paired tests,<br/>consistency, cost"]
+    baseline --> evaluate
+    runs["LLM runs: Haiku few/zero-shot,<br/>Sonnet, 5 repeats"] --> evaluate
+    evaluate --> report["report + error analysis"]
+    evaluate --> db[("PostgreSQL")]
+```
 
-The image is 776 MB, mostly pandas, NumPy and scikit-learn. The API doesn't need
-scikit-learn (only the evaluation does), so an API-only requirements file would shrink it.
-
-## Monitoring (step 9)
-
-Three views of the same service, from seconds to weeks:
-
-| Where | What | For |
+| Component | Where | Notes |
 |---|---|---|
-| **JSON logs** (stdout, optional `LOG_FILE`) | one line per event: `http_request`, `classification`, `llm_validation_failed`, `llm_refusal`, `llm_api_error`, `storage_failed` | searching and aggregating in any log tool |
-| **`GET /metrics`** | volume, routes, failures, validation retries, latency p50/p95, tokens and cost over the last 1,000 classifications | a quick live check |
-| **`production_daily` view** ([db/monitoring.sql](db/monitoring.sql)) | per day: requests, failure rate, review and safety shares, other-language share, p95 latency, cost per 1,000; plus a topic-mix drift check and the review queue | trends and drift |
+| Prompt | [prompts/](prompts/) | label definitions and decision rules from the [labelling guide](docs/labelling_guide.md); versioned, hashed into a prompt id |
+| Structured output | [schema.py](feedback_analyzer/schema.py) | JSON schema sent to the API, Pydantic validation after, CHECK constraints in the database |
+| Classifier | [llm_classifier.py](feedback_analyzer/llm_classifier.py) | retries with the validation error, refusal and API-error handling, prompt caching, answer cache, cost per call |
+| Guardrails | [guardrails.py](feedback_analyzer/guardrails.py) | the model gives signals; plain code decides the route; tested on 17 edge cases incl. prompt injection |
+| API | [api.py](feedback_analyzer/api.py) | `/classify`, `/health`, `/metrics`, `/docs`; request ids; no message text in logs |
+| Storage | [db/schema.sql](db/schema.sql) | messages, human labels, runs, predictions, metrics; SQL [analyses](db/queries.sql) and [monitoring](db/monitoring.sql) |
 
-- **Every request has an id**, returned as `X-Request-ID` and attached to every log line
-  written while handling it (a `ContextVar`), so one request can be traced end to end.
-- **No customer text in logs:** a message is identified by its length and a hash prefix.
-  Validation failures log the broken rule, not the model's answer. A test checks that a
-  name and booking number from the message never reach the log file.
-- **Thresholds:** `python scripts/summarize_logs.py logs/service.log` summarises the
-  logs and checks failure rate ≤ 2%, p95 latency ≤ 5 s, cost ≤ $0.50 per 1,000, human
-  review ≤ 25% and no lost records; it exits 1 on a breach, so a scheduler can alert.
+## Run it
 
-Demo with 63 requests (40 test-set messages, the 17 edge cases, 6 new messages): all
-five checks passed; 56% team queue, 19% no action, 17% human review, 5% safety
-escalation; real API calls had p95 latency 1.8 s at $0.15 per 1,000 messages.
-
-The demo also caught a bug: `/metrics` counted the attempts, cost and latency of cached
-answers as if they were new calls. It now counts only real API calls and reports cache
-hits separately. The database still stores a cached answer's original latency and cost;
-a `from_cache` column would separate them.
-
-## Tests
+**With Docker** (PostgreSQL + API):
 
 ```bash
-pytest            # 124 offline tests: fake LLM client, throwaway database schemas, no cost
-pytest -m llm     # 27 live regression tests against the deployed configuration
+cp .env.example .env              # add ANTHROPIC_API_KEY and a POSTGRES_PASSWORD
+docker compose up -d --build
+python scripts/smoke_test.py http://localhost:8000   # free checks against the running service
+open http://localhost:8000/docs   # interactive API documentation
 ```
 
-- **Offline tests** cover the schema, prompt (including a leakage check), classifier
-  retries and refusals, guardrails, evaluation metrics, database constraints and upserts,
-  and the API: request validation (422), empty and over-long input, model failure,
-  unreachable database, storage and health.
-- **Live regression tests** (opt-in, cached answers are free): 10 anchor messages that
-  the model got right in all 5 repeated runs and in zero-shot, plus the 17 guardrail edge
-  cases. Run after every prompt, model or guardrail change.
+**For development** (Python 3.12):
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt && pip install -e .
+pytest                            # 126 offline tests: fake LLM client, throwaway DB schemas, no cost
+pytest -m llm                     # 27 live regression tests (opt-in; cached answers are free)
+```
+
+**Reproduce the evaluation:**
+
+```bash
+python scripts/download_data.py   # pinned dataset versions
+python scripts/run_baseline.py    # TF-IDF baseline, ~1 minute
+python scripts/evaluate.py        # prints planned API calls and cost; add --yes to run
+python scripts/load_db.py         # everything into PostgreSQL, one transaction
+```
+
+The full evaluation (7 LLM runs × 177 messages) cost about $0.46; answers are cached,
+so re-running is free.
+
+## How it is evaluated
+
+- **Test set:** 300 messages sampled stratified by topic and sentiment; 177 labelled by me
+  after a 30-message pilot that sharpened the [guide](docs/labelling_guide.md). Original
+  dataset labels are kept apart to avoid anchoring; private names are redacted.
+- **Metrics:** macro-F1 (rare classes count equally), 95% bootstrap intervals, and per-language scores.
+- **Comparisons:** paired bootstrap on the same messages (the difference's interval must exclude 0).
+- **Consistency:** each message classified 5 times; unanimity and Fleiss' kappa (0.94–0.96).
+- **Label noise:** 40 messages re-labelled blind, mixed with a control group, so corrections
+  never come from looking at the model's answer.
+- **No leakage:** test messages come from a held-out split, are removed from baseline training,
+  and a test fails if a few-shot example appears in the test set.
 
 ## Limitations
 
-_TODO_
+- **Proxy domain:** rail and airline feedback, not car rental; real messages may differ in topics and tone.
+- **Language and source are confounded:** all German is rail, all English is airline, so a language
+  gap can't be separated from a domain gap. Only German and English are evaluated; other languages
+  go to human review.
+- **Small, single-annotator test set:** 177 messages, about 8–39 per topic (pricing has 7), labelled
+  by one person with moderate self-agreement. Intervals are wide and topic/urgency are partly ambiguous.
+- **No held-out set for tuning:** the prompt was not tuned on the test set on purpose, so fixes found
+  in the error analysis are not yet applied.
+- **English data is from 2015 tweets;** today's emails and chats may look different.
+- **Human review uses self-reported confidence,** which the evaluation showed doesn't work; disagreement
+  across runs works better but isn't wired into the API yet.
+- **Operational gaps:** no authentication or rate limiting, a new database connection per request,
+  a 776 MB image (scikit-learn isn't needed by the API), and cached answers keep their original
+  latency and cost in the database.
 
-## Next steps
+## What I would do next
 
-_TODO_
+1. **Label a fresh held-out set** (ideally with a second annotator and adjudication), then tune the
+   prompt on the current set: urgency examples, topic tie-breaks, negative relevance examples.
+2. **Route by disagreement:** classify each message 2–3 times and send unstable answers to people;
+   measure reviewer load against errors caught.
+3. **Real car-rental data and more languages,** each with its own labelled sample before automating it.
+4. **Production hardening:** authentication, rate limits, a connection pool, a queue for bursts and
+   for storage retries, a slimmer image, Alembic migrations, CI running tests and the live regression set.
+5. **Monitoring in the cloud:** logs to a central tool, alerts on the thresholds, and a weekly drift
+   check of topic and language mix against the test set.
+
+## Project structure
+
+```
+feedback_analyzer/   application code: prompt, schema, classifier, guardrails, pipeline,
+                     evaluation, consistency, database, API, logging, monitoring
+prompts/             versioned prompt: instructions and few-shot examples
+db/                  schema, example analyses, monitoring queries
+scripts/             data download, sampling, baseline, LLM runs, evaluation, DB load,
+                     guardrail cases, log summary, smoke test
+tests/               offline tests and opt-in live regression tests
+data/labelled/       hand-labelled test set, re-labels, sources (versioned)
+data/guardrail_cases.csv   17 edge cases with the routes the policy allows
+docs/                labelling guide, evaluation report, error analysis, technical notes
+```
+
+## Data and licences
+
+- German: [GermEval 2017](https://huggingface.co/datasets/uhhlt/GermEval2017) (Wojatzki et al., 2017), CC BY-NC 4.0.
+- English: [Twitter US Airline Sentiment](https://huggingface.co/datasets/osanseviero/twitter-airline-sentiment)
+  (CrowdFlower, Data for Everyone), CC BY-NC-SA 4.0.
+
+The labelled files in `data/labelled/` are adapted from these sources and shared under
+CC BY-NC-SA 4.0 (non-commercial, attribution, share-alike); see
+[data/labelled/README.md](data/labelled/README.md).
