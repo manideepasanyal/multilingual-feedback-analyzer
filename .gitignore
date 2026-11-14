@@ -22,3 +22,6 @@ outputs/
 .vscode/
 .idea/
 .DS_Store
+
+# Service logs
+logs/
