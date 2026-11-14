@@ -23,8 +23,24 @@ PREDICTION_COLUMNS = [
 ]
 
 
-def connect(url: str | None = None) -> psycopg.Connection:
-    return psycopg.connect(url or get_database_url(), row_factory=dict_row)
+def connect(url: str | None = None, schema: str | None = None) -> psycopg.Connection:
+    """Open a connection. `schema` sets the search path (tests use a throwaway schema)."""
+    options = {"options": f"-c search_path={schema}"} if schema else {}
+    return psycopg.connect(url or get_database_url(), row_factory=dict_row, **options)
+
+
+def prediction_values(row: dict) -> dict:
+    """Convert a row from runs.to_row (strings, '' for missing) into database values."""
+    def empty_to_none(value):
+        return None if value == "" or (isinstance(value, float) and value != value) else value
+
+    values = {c: empty_to_none(row.get(c, "")) for c in PREDICTION_COLUMNS}
+    values["language"] = empty_to_none(row.get("language_pred", ""))
+    values["is_relevant"] = {"yes": True, "no": False}.get(row.get("is_relevant", ""))
+    values["latency_ms"] = round(row["latency_s"] * 1000) if row.get("latency_s") not in (None, "") else None
+    if values["safety_concern"] is not None:
+        values["safety_concern"] = bool(values["safety_concern"])
+    return values
 
 
 def apply_schema(conn: psycopg.Connection) -> None:

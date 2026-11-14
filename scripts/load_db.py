@@ -86,21 +86,7 @@ def metric_rows(gold: pd.DataFrame, pred: pd.DataFrame) -> list[dict]:
 
 
 def prediction_rows(pred: pd.DataFrame, ids: dict[str, int]) -> list[dict]:
-    rows = []
-    for msg_id, r in pred.iterrows():
-        row = {"message_id": ids[msg_id]}
-        for column in db.PREDICTION_COLUMNS:
-            if column == "language":
-                row[column] = none_if_empty(r.get("language_pred", ""))
-            elif column == "latency_ms":
-                row[column] = round(r["latency_s"] * 1000) if "latency_s" in r else None
-            else:
-                row[column] = none_if_empty(r.get(column, ""))
-        row["is_relevant"] = yes_no(r["is_relevant"])
-        if row["safety_concern"] is not None:
-            row["safety_concern"] = bool(row["safety_concern"])
-        rows.append(row)
-    return rows
+    return [{"message_id": ids[msg_id], **db.prediction_values(row.to_dict())} for msg_id, row in pred.iterrows()]
 
 
 def fully_cached(config: RunConfig, texts: pd.Series) -> bool:

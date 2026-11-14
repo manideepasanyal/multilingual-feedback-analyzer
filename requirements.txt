@@ -8,6 +8,9 @@ pandas==3.1.1          # tabular data handling
 scikit-learn==1.9.1    # classical baseline (TF-IDF + logistic regression) and metrics
 tabulate==0.10.0       # lets pandas write Markdown tables for reports
 psycopg[binary]==3.3.9 # PostgreSQL driver
+fastapi==0.163.0       # HTTP API
+uvicorn==0.54.0        # server that runs the FastAPI app
 
 # Development / testing
 pytest==9.2.0
+httpx==0.28.1          # used by FastAPI's TestClient
