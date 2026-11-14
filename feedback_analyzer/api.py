@@ -90,9 +90,24 @@ async def lifespan(app: FastAPI):
     if not hasattr(app.state, "metrics"):
         app.state.metrics = Metrics()
     s = app.state.settings
+    ensure_schema(s)
     log.info("startup", extra={"fields": {"model": s.model, "prompt": s.prompt, "effort": s.effort,
                                           "database": "configured" if s.database_url else "none"}})
     yield
+
+
+def ensure_schema(settings: "Settings") -> None:
+    """Create missing tables and views. The schema is idempotent, so this is safe on every
+    start, and a brand-new database (new laptop, cloud) works without a manual step.
+    A database that is down must not stop the API from starting: log it, /health shows it."""
+    if not settings.database_url:
+        return
+    try:
+        with db.connect(settings.database_url, settings.database_schema) as conn:
+            db.apply_schema(conn)
+        log.info("schema_ready")
+    except psycopg.Error as e:
+        log.warning("schema_failed", extra={"fields": {"error_type": type(e).__name__}})
 
 
 app = FastAPI(title="Multilingual Feedback Analyzer", version="0.1.0", lifespan=lifespan,

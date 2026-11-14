@@ -186,3 +186,29 @@ def test_metrics_endpoint_aggregates_recent_classifications(make_client):
     assert m["routes"] == {"team_queue": 1, "team_queue_priority": 1, "rejected": 1}
     assert m["validation_retries"] == 1 and m["failures"] == 0
     assert m["latency_ms"]["p95"] is not None and m["cost_usd_total"] > 0
+
+
+def test_startup_creates_the_schema_in_an_empty_database(make_client):
+    try:
+        url = get_database_url()
+        conn = db.connect(url)
+    except (MissingConfigError, psycopg.OperationalError) as e:
+        pytest.skip(f"no database available: {e}")
+    name = f"test_{uuid.uuid4().hex[:8]}"
+    conn.execute(f"CREATE SCHEMA {name}")  # empty: no tables yet
+    conn.commit()
+    try:
+        with make_client(database_url=url, schema=name) as client:
+            assert client.get("/health").json()["database"] == "ok"
+        tables = conn.execute("SELECT count(*) AS n FROM information_schema.tables WHERE table_schema = %s",
+                              (name,)).fetchone()["n"]
+        assert tables >= 5
+    finally:
+        conn.execute(f"DROP SCHEMA {name} CASCADE")
+        conn.commit()
+        conn.close()
+
+
+def test_startup_survives_an_unreachable_database(make_client):
+    with make_client(database_url="postgresql://nobody@localhost:1/none") as client:
+        assert client.get("/health").json() == {"status": "ok", "database": "unavailable"}

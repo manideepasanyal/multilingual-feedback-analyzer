@@ -1,0 +1,11 @@
+# Allowlist: ignore everything, then allow only what the image needs.
+# New files (secrets, data, caches) stay out of the image unless added here on purpose.
+*
+!requirements.txt
+!feedback_analyzer/
+!prompts/
+!db/
+
+# Even inside allowed folders
+**/__pycache__
+**/*.pyc
