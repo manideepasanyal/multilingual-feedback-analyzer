@@ -4,6 +4,7 @@ Storage tests use a throwaway schema in the real database and are skipped
 when no database is reachable.
 """
 
+import logging
 import uuid
 
 import anthropic
@@ -17,7 +18,8 @@ from feedback_analyzer.api import MAX_REQUEST_CHARS, Settings, app
 from feedback_analyzer.config import MissingConfigError, get_database_url
 from feedback_analyzer.guardrails import MAX_CHARS
 from feedback_analyzer.llm_classifier import LLMClassifier
-from tests.test_llm_classifier import VALID, FakeClient, fake_response
+from feedback_analyzer.monitoring import Metrics
+from tests.test_llm_classifier import INVALID, VALID, FakeClient, fake_response
 
 
 @pytest.fixture
@@ -27,13 +29,17 @@ def make_client():
         fake = FakeClient(*responses)
         app.state.classifier = LLMClassifier(client=fake, cache_dir=None)
         app.state.settings = Settings(database_url=database_url, database_schema=schema)
+        app.state.metrics = Metrics()
         client = TestClient(app)
         client.fake = fake
         return client
     yield start
-    for name in ("classifier", "settings"):
+    for name in ("classifier", "settings", "metrics"):
         if hasattr(app.state, name):
             delattr(app.state, name)
+    for handler in logging.getLogger("feedback_analyzer").handlers:  # close test log files
+        handler.close()
+    logging.getLogger("feedback_analyzer").handlers = []
 
 
 @pytest.fixture
@@ -127,3 +133,56 @@ def test_health_reports_database_status(make_client, test_schema):
     url, schema = test_schema
     assert make_client(database_url=url, schema=schema).get("/health").json() == {"status": "ok", "database": "ok"}
     assert make_client().get("/health").json()["database"] == "not configured"
+
+
+# --- Monitoring ---------------------------------------------------------------
+
+def read_log(path) -> list[dict]:
+    import json
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_classification_is_logged_as_json_without_the_message_text(make_client, tmp_path, monkeypatch):
+    log_file = tmp_path / "service.log"
+    monkeypatch.setenv("LOG_FILE", str(log_file))
+    text = "Anna Schmidt here, booking 4711: $35 for a bag?!"
+    with make_client(fake_response(VALID)) as client:
+        response = client.post("/classify", json={"text": text})
+
+    lines = read_log(log_file)
+    event = next(e for e in lines if e["event"] == "classification")
+    assert event["route"] == "team_queue" and event["topic"] == "pricing"
+    assert event["cost_usd"] > 0 and event["input_tokens"] == 100 and event["latency_ms"] >= 0
+    assert event["request_id"] == response.headers["X-Request-ID"]
+    assert any(e["event"] == "http_request" and e["status"] == 200 for e in lines)
+    assert "Anna" not in log_file.read_text() and "4711" not in log_file.read_text()
+
+
+def test_validation_failures_are_logged_with_the_rule_not_the_answer(make_client, tmp_path, monkeypatch):
+    log_file = tmp_path / "service.log"
+    monkeypatch.setenv("LOG_FILE", str(log_file))
+    with make_client(fake_response(INVALID), fake_response(VALID)) as client:
+        client.post("/classify", json={"text": "$35 for a bag?!"})
+
+    failure = next(e for e in read_log(log_file) if e["event"] == "llm_validation_failed")
+    assert "topic must be set" in failure["problems"] and failure["will_retry"] is True
+    assert "$35" not in log_file.read_text()
+
+
+@pytest.mark.parametrize("sent, kept", [("abc-123", True), ("bad id\nINJECTED", False)])
+def test_request_id_is_kept_only_if_safe(make_client, sent, kept):
+    response = make_client().get("/health", headers={"X-Request-ID": sent})
+    assert (response.headers["X-Request-ID"] == sent) is kept
+
+
+def test_metrics_endpoint_aggregates_recent_classifications(make_client):
+    client = make_client(fake_response(INVALID), fake_response(VALID), fake_response({**VALID, "urgency": "high"}))
+    client.post("/classify", json={"text": "$35 for a bag?!"})          # needs one retry
+    client.post("/classify", json={"text": "fee and boarding in 1h"})   # priority
+    client.post("/classify", json={"text": ""})                        # rejected, no model call
+
+    m = client.get("/metrics").json()
+    assert m["requests_total"] == 3 and m["model_calls"] == 2
+    assert m["routes"] == {"team_queue": 1, "team_queue_priority": 1, "rejected": 1}
+    assert m["validation_retries"] == 1 and m["failures"] == 0
+    assert m["latency_ms"]["p95"] is not None and m["cost_usd_total"] > 0

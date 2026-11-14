@@ -16,6 +16,9 @@ Run locally:
 
 import logging
 import os
+import re
+import time
+import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 
@@ -27,6 +30,8 @@ from feedback_analyzer import db
 from feedback_analyzer.guardrails import Route
 from feedback_analyzer.labels import Topic
 from feedback_analyzer.llm_classifier import LLMClassifier
+from feedback_analyzer.logging_setup import configure_logging, request_id_var, text_fingerprint
+from feedback_analyzer.monitoring import Metrics
 from feedback_analyzer.pipeline import PipelineOutput, analyze
 from feedback_analyzer.runs import to_row
 from feedback_analyzer.schema import FeedbackAnalysis
@@ -75,18 +80,49 @@ class HealthResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    configure_logging(os.getenv("LOG_LEVEL", "INFO"), os.getenv("LOG_FILE"))
     # Tests set these before startup; otherwise build them from the environment.
     if not hasattr(app.state, "settings"):
         app.state.settings = Settings()
     if not hasattr(app.state, "classifier"):
         s = app.state.settings
         app.state.classifier = LLMClassifier(model=s.model, variant=s.prompt, effort=s.effort)
+    if not hasattr(app.state, "metrics"):
+        app.state.metrics = Metrics()
+    s = app.state.settings
+    log.info("startup", extra={"fields": {"model": s.model, "prompt": s.prompt, "effort": s.effort,
+                                          "database": "configured" if s.database_url else "none"}})
     yield
 
 
 app = FastAPI(title="Multilingual Feedback Analyzer", version="0.1.0", lifespan=lifespan,
               description="Classifies customer feedback (topic, sentiment, urgency, relevance) "
                           "and routes it, with guardrails and human review.")
+
+_SAFE_REQUEST_ID = re.compile(r"^[A-Za-z0-9-]{1,64}$")
+
+
+@app.middleware("http")
+async def request_context(request: Request, call_next):
+    """Give every request an id (or keep a safe one sent by the caller) and log it."""
+    incoming = request.headers.get("x-request-id", "")
+    request_id = incoming if _SAFE_REQUEST_ID.match(incoming) else uuid.uuid4().hex[:12]
+    token = request_id_var.set(request_id)
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        log.info("http_request", extra={"fields": {
+            "method": request.method, "path": request.url.path, "status": response.status_code,
+            "duration_ms": round((time.perf_counter() - start) * 1000)}})
+        return response
+    except Exception:
+        log.exception("http_request_failed", extra={"fields": {
+            "method": request.method, "path": request.url.path,
+            "duration_ms": round((time.perf_counter() - start) * 1000)}})
+        raise
+    finally:
+        request_id_var.reset(token)
 
 
 def get_classifier(request: Request) -> LLMClassifier:
@@ -117,15 +153,43 @@ def store(settings: Settings, classifier: LLMClassifier, text: str, output: Pipe
             db.upsert_predictions(conn, run_id, [{"message_id": message_id, **db.prediction_values(row)}])
         return message_id
     except psycopg.Error as e:
-        log.warning("could not store result: %s", e)
+        log.warning("storage_failed", extra={"fields": {"error_type": type(e).__name__}})
         return None
+
+
+def get_metrics(request: Request) -> Metrics:
+    return request.app.state.metrics
+
+
+def classification_event(text: str, output: PipelineOutput, message_id: int | None) -> dict:
+    """Everything worth monitoring about one classification, without the message text."""
+    event = {"route": output.routing.route.value, "reasons": output.routing.reasons,
+             "stored": message_id is not None, **text_fingerprint(text)}
+    if (result := output.result) is not None:
+        a = result.analysis
+        event.update({
+            "model": result.model, "prompt_id": result.prompt_id, "attempts": result.attempts,
+            "error": result.error, "from_cache": result.from_cache,
+            "latency_ms": round(result.latency_s * 1000), "cost_usd": round(result.cost_usd, 8),
+            "input_tokens": result.usage.input_tokens, "cache_read_tokens": result.usage.cache_read_tokens,
+            "cache_write_tokens": result.usage.cache_write_tokens, "output_tokens": result.usage.output_tokens,
+        })
+        if a is not None:
+            event.update({"language": a.language, "is_relevant": a.is_relevant, "topic": a.topic,
+                          "sentiment": a.sentiment, "urgency": a.urgency,
+                          "confidence": a.confidence, "safety_concern": a.safety_concern})
+    return event
 
 
 @app.post("/classify", response_model=ClassifyResponse)
 def classify(request: ClassifyRequest, classifier: LLMClassifier = Depends(get_classifier),
-             settings: Settings = Depends(get_settings)) -> ClassifyResponse:
+             settings: Settings = Depends(get_settings),
+             metrics: Metrics = Depends(get_metrics)) -> ClassifyResponse:
     output = analyze(request.text, classifier)
     message_id = store(settings, classifier, request.text, output)
+    event = classification_event(request.text, output, message_id)
+    log.info("classification", extra={"fields": event})
+    metrics.record(event)
     result = output.result
     return ClassifyResponse(
         route=output.routing.route,
@@ -151,3 +215,9 @@ def health(settings: Settings = Depends(get_settings)) -> HealthResponse:
         return HealthResponse(status="ok", database="ok")
     except psycopg.Error:
         return HealthResponse(status="ok", database="unavailable")
+
+
+@app.get("/metrics")
+def metrics_snapshot(metrics: Metrics = Depends(get_metrics)) -> dict:
+    """Live numbers for the last 1,000 classifications (reset on restart)."""
+    return metrics.snapshot()

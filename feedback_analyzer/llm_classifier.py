@@ -14,6 +14,7 @@ problems; the retries here are only for answers that fail validation.
 
 import hashlib
 import json
+import logging
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -25,6 +26,7 @@ from feedback_analyzer.config import get_anthropic_api_key
 from feedback_analyzer.prompt import build_system_prompt, build_user_message, prompt_id
 from feedback_analyzer.schema import FeedbackAnalysis, api_output_format
 
+log = logging.getLogger("feedback_analyzer.llm")
 DEFAULT_MODEL = "claude-haiku-5-5"
 CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "cache" / "llm"
 
@@ -137,11 +139,17 @@ class LLMClassifier:
                 )
             except anthropic.APIError as e:  # already retried by the SDK where sensible
                 result.error = f"api_error: {type(e).__name__}"
+                log.error("llm_api_error", extra={"fields": {
+                    **self._log_fields(), "attempt": attempt, "error_type": type(e).__name__,
+                    "status_code": getattr(e, "status_code", None)}})
                 break
             result.usage.add(response.usage)
 
             if response.stop_reason == "refusal":
                 result.error = "refusal"
+                log.warning("llm_refusal", extra={"fields": {
+                    **self._log_fields(), "attempt": attempt,
+                    "category": getattr(getattr(response, "stop_details", None), "category", None)}})
                 break
 
             answer = next((b.text for b in response.content if b.type == "text"), "")
@@ -153,6 +161,10 @@ class LLMClassifier:
                 result.error = "invalid_after_retries"
                 problems = "; ".join(f"{'.'.join(map(str, err['loc'])) or 'answer'}: {err['msg']}"
                                      for err in e.errors())
+                # Field names and rule messages only: never the answer or the customer text.
+                log.warning("llm_validation_failed", extra={"fields": {
+                    **self._log_fields(), "attempt": attempt, "problems": problems,
+                    "will_retry": attempt < self.max_attempts}})
                 messages += [
                     {"role": "assistant", "content": response.content},
                     {"role": "user", "content": f"That answer was invalid ({problems}). "
@@ -162,3 +174,6 @@ class LLMClassifier:
         result.latency_s = time.perf_counter() - start
         result.cost_usd = result.usage.cost_usd(self.model)
         return result
+
+    def _log_fields(self) -> dict:
+        return {"model": self.model, "prompt_id": self.prompt_id, "effort": self.effort}
