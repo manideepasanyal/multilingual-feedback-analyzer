@@ -83,6 +83,21 @@ CREATE TABLE IF NOT EXISTS run_metrics (
     PRIMARY KEY (run_id, field, language)
 );
 
+-- Day-by-day health of the live service: volume, failures, routes, latency, cost.
+CREATE OR REPLACE VIEW production_daily AS
+SELECT date_trunc('day', p.created_at)::date                              AS day,
+       r.model, r.prompt_id,
+       count(*)                                                          AS requests,
+       round(avg((p.error IS NOT NULL)::int), 3)                         AS failure_rate,
+       round(avg((p.route = 'human_review')::int), 3)                    AS human_review_share,
+       round(avg((p.route = 'safety_escalation')::int), 3)               AS safety_share,
+       round(avg((p.language NOT IN ('de', 'en'))::int), 3)              AS other_language_share,
+       percentile_cont(0.95) WITHIN GROUP (ORDER BY p.latency_ms)        AS p95_latency_ms,
+       round(sum(p.cost_usd) / nullif(count(p.cost_usd), 0) * 1000, 4)   AS usd_per_1000
+FROM predictions p
+JOIN runs r ON r.id = p.run_id AND r.kind = 'production'
+GROUP BY 1, 2, 3;
+
 -- Predictions next to the main human labels: the starting point for most analyses.
 CREATE OR REPLACE VIEW prediction_vs_label AS
 SELECT r.run_key, r.model, r.prompt_id, m.test_msg_id, m.source_language, m.text,
