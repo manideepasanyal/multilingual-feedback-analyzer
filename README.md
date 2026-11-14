@@ -292,10 +292,38 @@ curl -s -X POST localhost:8000/classify -H 'Content-Type: application/json' \
 - `high_urgency` is listed as a reason on every route, so an urgent message that goes to
   human review (e.g. an unsupported language) can still be handled first.
 
+## Monitoring (step 9)
+
+Three views of the same service, from seconds to weeks:
+
+| Where | What | For |
+|---|---|---|
+| **JSON logs** (stdout, optional `LOG_FILE`) | one line per event: `http_request`, `classification`, `llm_validation_failed`, `llm_refusal`, `llm_api_error`, `storage_failed` | searching and aggregating in any log tool |
+| **`GET /metrics`** | volume, routes, failures, validation retries, latency p50/p95, tokens and cost over the last 1,000 classifications | a quick live check |
+| **`production_daily` view** ([db/monitoring.sql](db/monitoring.sql)) | per day: requests, failure rate, review and safety shares, other-language share, p95 latency, cost per 1,000; plus a topic-mix drift check and the review queue | trends and drift |
+
+- **Every request has an id**, returned as `X-Request-ID` and attached to every log line
+  written while handling it (a `ContextVar`), so one request can be traced end to end.
+- **No customer text in logs:** a message is identified by its length and a hash prefix.
+  Validation failures log the broken rule, not the model's answer. A test checks that a
+  name and booking number from the message never reach the log file.
+- **Thresholds:** `python scripts/summarize_logs.py logs/service.log` summarises the
+  logs and checks failure rate ≤ 2%, p95 latency ≤ 5 s, cost ≤ $0.50 per 1,000, human
+  review ≤ 25% and no lost records; it exits 1 on a breach, so a scheduler can alert.
+
+Demo with 63 requests (40 test-set messages, the 17 edge cases, 6 new messages): all
+five checks passed; 56% team queue, 19% no action, 17% human review, 5% safety
+escalation; real API calls had p95 latency 1.8 s at $0.15 per 1,000 messages.
+
+The demo also caught a bug: `/metrics` counted the attempts, cost and latency of cached
+answers as if they were new calls. It now counts only real API calls and reports cache
+hits separately. The database still stores a cached answer's original latency and cost;
+a `from_cache` column would separate them.
+
 ## Tests
 
 ```bash
-pytest            # 115 offline tests: fake LLM client, throwaway database schemas, no cost
+pytest            # 124 offline tests: fake LLM client, throwaway database schemas, no cost
 pytest -m llm     # 27 live regression tests against the deployed configuration
 ```
 
