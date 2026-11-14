@@ -41,7 +41,7 @@ Requires Python 3.12.
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # runtime + test tools
 pip install -e .       # makes `feedback_analyzer` importable from scripts and tests
 cp .env.example .env   # then add your ANTHROPIC_API_KEY
 pytest

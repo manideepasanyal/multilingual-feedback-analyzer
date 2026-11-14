@@ -1,5 +1,6 @@
+# Runtime dependencies: everything the service and the scripts need.
 # Pinned exact versions so every run (yours, CI, Docker) installs the same thing.
-# New libraries are added in the step that first needs them, not up front.
+# Test tools live in requirements-dev.txt and are not installed in the Docker image.
 
 anthropic==2.4.0       # official Claude API client
 pydantic==2.14.2       # validates the structure of LLM output
@@ -10,7 +11,3 @@ tabulate==0.10.0       # lets pandas write Markdown tables for reports
 psycopg[binary]==3.3.9 # PostgreSQL driver
 fastapi==0.163.0       # HTTP API
 uvicorn==0.54.0        # server that runs the FastAPI app
-
-# Development / testing
-pytest==9.2.0
-httpx==0.28.1          # used by FastAPI's TestClient
