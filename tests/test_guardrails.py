@@ -66,3 +66,9 @@ def test_relevant_messages_go_to_the_topic_team():
 
 def test_medium_confidence_is_still_handled_automatically():
     assert route(result(confidence="medium")).route == Route.TEAM_QUEUE
+
+
+def test_urgent_message_in_human_review_keeps_its_urgency_reason():
+    routing = route(result(language="hi", urgency="high"))
+    assert routing.route == Route.HUMAN_REVIEW
+    assert routing.reasons == ["unsupported_language: hi", "high_urgency"]

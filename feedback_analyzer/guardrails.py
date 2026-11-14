@@ -67,12 +67,16 @@ def route(result: ClassificationResult) -> Routing:
     if a.confidence == Confidence.LOW:
         reasons.append("low_confidence")
 
+    # Always listed, so a human-review queue can put urgent messages first too
+    # (e.g. "nobody at the counter, flight in 2 hours" in a language we don't automate).
+    urgent = ["high_urgency"] if a.urgency == Urgency.HIGH else []
+
     if "safety_concern" in reasons:
-        return Routing(Route.SAFETY_ESCALATION, reasons)
+        return Routing(Route.SAFETY_ESCALATION, reasons + urgent)
     if reasons:
-        return Routing(Route.HUMAN_REVIEW, reasons)
+        return Routing(Route.HUMAN_REVIEW, reasons + urgent)
     if not a.is_relevant:
         return Routing(Route.NO_ACTION, ["not_relevant"])
-    if a.urgency == Urgency.HIGH:
-        return Routing(Route.TEAM_QUEUE_PRIORITY, ["high_urgency"], team=a.topic)
+    if urgent:
+        return Routing(Route.TEAM_QUEUE_PRIORITY, urgent, team=a.topic)
     return Routing(Route.TEAM_QUEUE, [], team=a.topic)
