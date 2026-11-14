@@ -184,6 +184,41 @@ The same model with the slightly changed v2 prompt gave a different topic for 10
 and a different urgency for 11% of messages, so differences of a few points between
 prompt versions are within run-to-run noise.
 
+### Systematic evaluation (step 6)
+
+One repeatable script compares every configuration on the same messages:
+`python scripts/evaluate.py` prints the planned API calls and cost, and
+`--yes` runs what isn't cached and writes the full
+[evaluation report](docs/evaluation_report.md). Error cases are in the
+[error analysis](docs/error_analysis.md).
+
+Macro-F1 with 95% bootstrap intervals (prompt v2, effort low):
+
+| System | Relevance | Topic | Sentiment | Urgency | Latency mean / p95 | $ per 1,000 |
+|---|---|---|---|---|---|---|
+| TF-IDF baseline | 0.50 (0.44–0.59) | 0.44 (0.35–0.53) | 0.64 (0.52–0.73) | 0.23 (0.20–0.26) | ~1 ms | 0 |
+| Haiku 5.5 few-shot | **0.85** (0.79–0.91) | 0.62 (0.52–0.70) | **0.83** (0.76–0.90) | 0.49 (0.41–0.58) | 1.26 / 1.95 s | 0.12 |
+| Haiku 5.5 zero-shot | 0.83 (0.76–0.89) | 0.61 (0.53–0.70) | **0.83** (0.74–0.90) | **0.59** (0.50–0.68) | 1.52 / 3.08 s | 0.13 |
+| Sonnet 5.5 few-shot | 0.79 (0.72–0.85) | **0.65** (0.56–0.73) | 0.82 (0.73–0.89) | 0.58 (0.48–0.67) | 1.85 / 2.10 s | 1.98 |
+
+What the paired comparisons (same messages, 95% interval of the difference) show:
+- **LLM vs baseline:** better on every field; no interval comes near 0 (relevance +0.35, urgency +0.26).
+- **Sonnet vs Haiku:** no solid gain on any field at 16× the cost; relevance is
+  worse (−0.06, interval −0.12 to −0.01). **Haiku is the better choice here.**
+- **Zero-shot vs few-shot:** equal on relevance, topic and sentiment, but **better
+  on urgency (+0.10, interval +0.03 to +0.17)**. The few-shot examples seem to pull
+  urgency towards low and medium.
+
+**Consistency (Haiku few-shot, 5 runs):** 92–97% of messages get the same answer in
+all 5 runs per field; Fleiss' kappa 0.94–0.96. A majority vote of 5 runs is no
+better than a single run.
+
+**Warning signs for wrong answers:** messages where the 5 runs disagree are fully
+correct only 28% of the time, against 50% for stable ones. Self-reported low
+confidence does not separate them (48% vs 47%). **Disagreement between runs is
+the useful uncertainty signal**; the review rule should be based on it, at the price
+of extra calls per message.
+
 ## Limitations
 
 _TODO_
