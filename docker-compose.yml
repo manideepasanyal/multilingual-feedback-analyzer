@@ -1,6 +1,7 @@
-# Local services. For now only the database; step 10 adds the API.
-#   docker compose up -d db     start PostgreSQL in the background
-#   docker compose down         stop it (data stays in the named volume)
+# Local services: the database and the API.
+#   docker compose up -d --build     build the API image and start both
+#   docker compose logs -f api       follow the API's JSON logs
+#   docker compose down              stop (data stays in the named volume)
 # Settings come from .env (see .env.example).
 
 services:
@@ -19,6 +20,24 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build: .
+    image: feedback-analyzer:latest
+    depends_on:
+      db:
+        condition: service_healthy  # start only once the database accepts connections
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set ANTHROPIC_API_KEY in .env}
+      # Inside the compose network the database is "db:5432", not localhost:5433.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      APP_MODEL: ${APP_MODEL:-claude-haiku-5-5}
+      APP_PROMPT: ${APP_PROMPT:-zero_shot}
+      APP_EFFORT: ${APP_EFFORT:-low}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
 
 volumes:
   pgdata:
