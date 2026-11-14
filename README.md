@@ -292,6 +292,35 @@ curl -s -X POST localhost:8000/classify -H 'Content-Type: application/json' \
 - `high_urgency` is listed as a reason on every route, so an urgent message that goes to
   human review (e.g. an unsupported language) can still be handled first.
 
+## Docker (step 10)
+
+The database and the API run together with one command:
+
+```bash
+cp .env.example .env          # add ANTHROPIC_API_KEY and a POSTGRES_PASSWORD
+docker compose up -d --build  # builds the API image, starts PostgreSQL, then the API
+python scripts/smoke_test.py http://localhost:8000   # free checks; --with-llm adds one real call
+docker compose logs -f api    # JSON logs
+```
+
+| Choice | Reason |
+|---|---|
+| `python:3.12.16-slim-trixie`, pinned | same Python everywhere, small base |
+| dependencies installed before the code is copied | cached layer: a code change rebuilds in seconds |
+| runtime requirements only (`requirements.txt`) | pytest and httpx stay out of the image (`requirements-dev.txt`) |
+| allowlist `.dockerignore` | only requirements, package, prompts and schema enter the image; `.env`, data and caches can't |
+| non-root user `app` | less damage if the service were compromised |
+| `HEALTHCHECK` on `/health` | Docker and cloud platforms know when the service is ready |
+| secrets passed at runtime | the image contains no key and can be shared or pushed |
+| schema applied on startup (idempotent) | a fresh database works without a manual step |
+| API waits for a healthy database | no failed first requests during start-up |
+
+Inside the compose network the API reaches the database as `db:5432`; the laptop uses
+`localhost:5433`, so compose builds the API's `DATABASE_URL` itself.
+
+The image is 776 MB, mostly pandas, NumPy and scikit-learn. The API doesn't need
+scikit-learn (only the evaluation does), so an API-only requirements file would shrink it.
+
 ## Monitoring (step 9)
 
 Three views of the same service, from seconds to weeks:
