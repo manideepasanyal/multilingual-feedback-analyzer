@@ -171,8 +171,9 @@ def main() -> None:
     for field in CLASSES:
         md += [f"### {field}", "", results[field]["per_class"].round(2).to_markdown(), "",
                results[field]["confusion"].to_markdown(), ""]
-    errors = gold[["lang", "text", *CLASSES]].join(
-        preds[MAIN][[*CLASSES, "confidence", "summary_en"]], rsuffix="_pred"
+    errors = gold[["lang", "text", *CLASSES]].merge(
+        preds[MAIN][[*CLASSES, "confidence", "summary_en"]],
+        left_index=True, right_index=True, suffixes=("", "_pred"),
     ).assign(all_correct=correct, stable=stable)
     errors[~errors["all_correct"]].to_csv(OUT / "errors.csv")
     md += [f"{(~correct).sum()} messages have at least one wrong field; "
