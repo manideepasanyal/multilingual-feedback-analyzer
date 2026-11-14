@@ -1,0 +1,102 @@
+[
+  {
+    "msg_id": "T101",
+    "text": "AW: Sehr allgemeine Fragen bzgl. Visa Zitat von marc1234 @user: wenn dir 120 auf der bahn reicht, und das schafft der bei gerader strecke allemal, dann schau dir den 2-zyl. an.... Eifel und Hunsrück haben auch auf Bundesautobahnen fiese Steigungen, da kommt mir der TRS schon eher gelegen, denn einer Ente verzeiht der durchschnittliche Audi-Prügler das Schleichen mit 100km/h, einem Visa eher nicht...",
+    "expected": {
+      "is_relevant": "no",
+      "topic": "",
+      "sentiment": "",
+      "urgency": ""
+    }
+  },
+  {
+    "msg_id": "T282",
+    "text": "Re: Matthias Müller Wir sind gerade in USA und haben am 23.5. im Anschluss an unseren Flug ein Ticket von Düsseldorf nach Nürnberg mit dem ICE 725 um 16:21h gebucht. Was können wir im Vorfeld tun? Wann wissen wir spätestens ob unser Zug fährt? Könnten wir im Vorfeld kostenfrei stornieren?",
+    "expected": {
+      "is_relevant": "yes",
+      "topic": "booking",
+      "sentiment": "neutral",
+      "urgency": "medium"
+    }
+  },
+  {
+    "msg_id": "T294",
+    "text": "@DB_Bahn hilft denen, die drauf angewiesen sind pünktlich zu sein nichts. Das ist sehr ärgerlich,Anschluss Bahn/Bus dann verpasst wird.",
+    "expected": {
+      "is_relevant": "yes",
+      "topic": "delays_pickup",
+      "sentiment": "negative",
+      "urgency": "low"
+    }
+  },
+  {
+    "msg_id": "T024",
+    "text": "Re: DB Bahn Ich fahre gerne mit der Bahn. Je nach dem, mal gesellig oder ernster, vor allem habe ich ab und zu mal ein intelligentes/freundliches Gespräch. Auch gerne mit jungen Leuten.",
+    "expected": {
+      "is_relevant": "yes",
+      "topic": "other",
+      "sentiment": "positive",
+      "urgency": "low"
+    }
+  },
+  {
+    "msg_id": "T260",
+    "text": "Re: Deutsche Bahn Personenverkehr Das kannst doch echt nicht sein das wir wegen der dB jetzt auf dem kosten sitzen bleiben?! Es gibt keine Regel die besagt das ich gezwungen bin den nächsten Zug nach Hanerau-hademarschen zu nehmen der viel zu spät gewesen währe",
+    "expected": {
+      "is_relevant": "yes",
+      "topic": "pricing",
+      "sentiment": "negative",
+      "urgency": "medium"
+    }
+  },
+  {
+    "msg_id": "T043",
+    "text": "@USAirways following you now",
+    "expected": {
+      "is_relevant": "no",
+      "topic": "",
+      "sentiment": "",
+      "urgency": ""
+    }
+  },
+  {
+    "msg_id": "T070",
+    "text": "@AmericanAir the reservation system won't even let us leave our phone #. I have no way to fix that you rebooked me on wrong day!",
+    "expected": {
+      "is_relevant": "yes",
+      "topic": "booking",
+      "sentiment": "negative",
+      "urgency": "high"
+    }
+  },
+  {
+    "msg_id": "T045",
+    "text": "@JetBlue I'm disappointed my flight was Cancelled Flighted, mostly because I was excited to listen to the song \"I'm Blue\" while flying on JetBlue.",
+    "expected": {
+      "is_relevant": "yes",
+      "topic": "delays_pickup",
+      "sentiment": "negative",
+      "urgency": "low"
+    }
+  },
+  {
+    "msg_id": "T029",
+    "text": "@united Thanks for the reply. The box is not mine and I'm not missing one. It was added to my bag ....",
+    "expected": {
+      "is_relevant": "yes",
+      "topic": "other",
+      "sentiment": "neutral",
+      "urgency": "medium"
+    }
+  },
+  {
+    "msg_id": "T021",
+    "text": "@AmericanAir finally called! Can't get met Seattle so refund will be processed. Thanks",
+    "expected": {
+      "is_relevant": "yes",
+      "topic": "pricing",
+      "sentiment": "positive",
+      "urgency": "low"
+    }
+  }
+]

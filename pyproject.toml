@@ -13,3 +13,7 @@ packages = ["feedback_analyzer"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Live tests call the real model and are opt-in: `pytest -m llm`.
+# A later -m on the command line replaces this default.
+addopts = "-m 'not llm'"
+markers = ["llm: calls the real Claude API (costs money unless cached)"]
