@@ -47,6 +47,7 @@ cp .env.example .env   # then add your ANTHROPIC_API_KEY
 pytest
 
 python scripts/download_data.py   # raw data into data/raw/ (git-ignored)
+docker compose up -d db           # PostgreSQL for step 7 onwards (settings in .env)
 ```
 
 ## Data
@@ -224,6 +225,36 @@ of extra calls per message.
 my labels (0.48–0.71). On messages where the model and I disagreed, my new label sided
 with my old label 43% of the time and with the model 39%. Part of the measured error
 is label noise and ambiguity in the guide, so the scores above are a lower bound.
+
+## Database (step 7)
+
+PostgreSQL 18.7 runs in Docker (`docker compose up -d db`, port 5433) and holds
+everything the evaluation produces, so results can be queried with SQL instead of
+scattered CSV files. Schema: [db/schema.sql](db/schema.sql).
+
+| Table | Content |
+|---|---|
+| `messages` | each text once (unique SHA-256), with source and test id |
+| `human_labels` | my labels per round (`main`, `relabel`) |
+| `runs` | one row per configuration: model, prompt id, effort, sample, git commit |
+| `predictions` | one row per run and message, with route, tokens, cost and latency |
+| `run_metrics` | macro-F1 with interval and accuracy per run, field and language |
+
+CHECK constraints mirror the label vocabulary and the "labels exactly when relevant"
+rule, so the database refuses invalid data even if the code had a bug. A view
+`prediction_vs_label` joins every prediction to the human label.
+
+```bash
+docker compose up -d db
+python scripts/load_db.py      # one transaction; re-running updates, never duplicates
+docker compose exec -T db psql -U feedback -d feedback < db/queries.sql
+```
+
+[db/queries.sql](db/queries.sql) has example analyses: runs compared on quality,
+cost and p95 latency; topic accuracy per language; the most frequent confusions;
+messages whose urgency changed across the 5 repeated runs; and how often the
+blind re-label changed a label. The loader reads LLM answers from the cache only
+and never calls the API.
 
 ## Limitations
 
