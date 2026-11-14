@@ -256,6 +256,57 @@ messages whose urgency changed across the 5 repeated runs; and how often the
 blind re-label changed a label. The loader reads LLM answers from the cache only
 and never calls the API.
 
+## API (step 8)
+
+A FastAPI service runs every message through the guardrail pipeline, stores the
+message and prediction in PostgreSQL as a `production` run, and returns the result.
+Interactive documentation is generated at `/docs`.
+
+```bash
+uvicorn feedback_analyzer.api:app --reload
+curl -s -X POST localhost:8000/classify -H 'Content-Type: application/json' \
+  -d '{"text": "Am Schalter in Málaga wollten sie 300 € Kaution extra, obwohl ich Vollkasko gebucht habe. Bitte um Rückerstattung."}'
+```
+
+```json
+{
+  "route": "team_queue", "reasons": [], "team": "pricing",
+  "analysis": {"is_relevant": true, "language": "de", "topic": "pricing",
+               "sentiment": "negative", "urgency": "medium",
+               "summary_en": "Customer was asked for an extra 300 euro deposit at the Malaga counter despite having booked full insurance and requests a refund.",
+               "safety_concern": false, "confidence": "high"},
+  "model": "claude-haiku-5-5", "prompt_id": "v2-zero_shot-3bacef09",
+  "latency_ms": 1398, "cost_usd": 9.583e-05, "stored": true, "message_id": 903
+}
+```
+
+| Endpoint | Behaviour |
+|---|---|
+| `POST /classify` | `{"text": ...}`; 422 if missing, not a string or over 20,000 characters |
+| `GET /health` | service status and whether the database is reachable |
+
+- **Configuration** by environment: `APP_MODEL` (default Claude Haiku 5.5), `APP_PROMPT`
+  (default zero-shot, the evaluation's best value), `APP_EFFORT`, `DATABASE_URL`.
+- **Database down?** The answer is still returned with `"stored": false` and the
+  failure is logged: availability over persistence. Production would add a retry queue.
+- `high_urgency` is listed as a reason on every route, so an urgent message that goes to
+  human review (e.g. an unsupported language) can still be handled first.
+
+## Tests
+
+```bash
+pytest            # 115 offline tests: fake LLM client, throwaway database schemas, no cost
+pytest -m llm     # 27 live regression tests against the deployed configuration
+```
+
+- **Offline tests** cover the schema, prompt (including a leakage check), classifier
+  retries and refusals, guardrails, evaluation metrics, database constraints and upserts,
+  and the API: request validation (422), empty and over-long input, model failure,
+  unreachable database, storage and health.
+- **Live regression tests** (opt-in, cached answers are free): 10 anchor messages that
+  the model got right in all 5 repeated runs and in zero-shot, plus the 17 guardrail edge
+  cases. Run after every prompt, model or guardrail change.
+
 ## Limitations
 
 _TODO_
