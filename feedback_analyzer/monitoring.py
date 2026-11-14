@@ -26,7 +26,10 @@ class Metrics:
     def snapshot(self) -> dict:
         with self._lock:
             events = list(self._events)
-        called = [e for e in events if e.get("latency_ms") is not None]  # reached the model
+        classified = [e for e in events if e.get("latency_ms") is not None]  # got a model answer
+        # Latency, cost, tokens and retries count only real API calls. A cached answer still
+        # carries the numbers of its original call, which happened earlier and was paid then.
+        called = [e for e in classified if not e.get("from_cache")]
         latencies = [e["latency_ms"] for e in called]
         cost = sum(e.get("cost_usd") or 0 for e in called)
         return {
@@ -36,7 +39,7 @@ class Metrics:
             "failures": sum(1 for e in events if e.get("error")),
             "validation_retries": sum(max((e.get("attempts") or 1) - 1, 0) for e in called),
             "model_calls": len(called),
-            "from_cache": sum(1 for e in called if e.get("from_cache")),
+            "from_cache": len(classified) - len(called),
             "latency_ms": {
                 "mean": round(float(np.mean(latencies)), 1) if latencies else None,
                 "p50": round(float(np.percentile(latencies, 50)), 1) if latencies else None,
