@@ -1,0 +1,31 @@
+// Azure Log Analytics (KQL) queries over the API's JSON logs.
+// Portal: resource group -> Log Analytics workspace -> Logs, then paste a query.
+// CLI:    az monitor log-analytics query -w <workspace-id> --analytics-query "<query>"
+
+// 1. Latest classifications
+ContainerAppConsoleLogs_CL
+| where Log_s has '"event": "classification"'
+| extend e = parse_json(Log_s)
+| project TimeGenerated, request_id = tostring(e.request_id), route = tostring(e.route),
+          language = tostring(e.language), topic = tostring(e.topic), latency_ms = toint(e.latency_ms),
+          cost_usd = todouble(e.cost_usd)
+| order by TimeGenerated desc
+| take 20
+
+// 2. Hourly health: volume, p95 latency, cost and human-review share (the step 9 thresholds)
+ContainerAppConsoleLogs_CL
+| where Log_s has '"event": "classification"'
+| extend e = parse_json(Log_s)
+| summarize requests = count(),
+            p95_latency_ms = percentile(toint(e.latency_ms), 95),
+            usd = sum(todouble(e.cost_usd)),
+            human_review_share = countif(tostring(e.route) == "human_review") * 1.0 / count()
+          by bin(TimeGenerated, 1h)
+| order by TimeGenerated desc
+
+// 3. Problems: validation failures, refusals, API and storage errors, rejected keys, rate limits
+ContainerAppConsoleLogs_CL
+| extend e = parse_json(Log_s)
+| where tostring(e.event) in ("llm_validation_failed", "llm_refusal", "llm_api_error",
+                              "storage_failed", "auth_failed", "rate_limited", "daily_cap_reached")
+| summarize count() by event = tostring(e.event), bin(TimeGenerated, 1h)
