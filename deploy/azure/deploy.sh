@@ -56,8 +56,8 @@ if ! az postgres flexible-server show -g "$RG" -n "$PG_SERVER" --output none 2>/
     --admin-user feedback --admin-password "$PG_PASSWORD" \
     --public-access 0.0.0.0 --yes --output none   # 0.0.0.0 = allow Azure services, not the internet
 fi
-if ! az postgres flexible-server db show -g "$RG" -s "$PG_SERVER" -d feedback --output none 2>/dev/null; then
-  az postgres flexible-server db create -g "$RG" -s "$PG_SERVER" -d feedback --output none
+if ! az postgres flexible-server db show -g "$RG" --server-name "$PG_SERVER" --name feedback --output none 2>/dev/null; then
+  az postgres flexible-server db create -g "$RG" --server-name "$PG_SERVER" --name feedback --output none
 fi
 
 echo "== 4/5 Container Apps environment (with Log Analytics for the JSON logs)"
