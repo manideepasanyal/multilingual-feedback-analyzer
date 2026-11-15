@@ -10,19 +10,26 @@ With --with-llm, one real message is classified as well (a fraction of a cent).
 
 Usage:
     python scripts/smoke_test.py http://localhost:8000 [--with-llm]
+    SMOKE_API_KEY=... python scripts/smoke_test.py https://<app>.azurecontainerapps.io
 Exits with code 1 if any check fails.
 """
 
 import argparse
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
 
 
-def call(base: str, path: str, body: dict | None = None, request_id: str | None = None) -> tuple[int, dict, dict]:
+API_KEY = os.getenv("SMOKE_API_KEY")  # sent as X-API-Key when the deployment requires one
+
+
+def call(base: str, path: str, body: dict | None = None, request_id: str | None = None,
+         api_key: str | None = API_KEY) -> tuple[int, dict, dict]:
     data = json.dumps(body).encode() if body is not None else None
-    headers = {"Content-Type": "application/json", **({"X-Request-ID": request_id} if request_id else {})}
+    headers = {"Content-Type": "application/json", **({"X-Request-ID": request_id} if request_id else {}),
+               **({"X-API-Key": api_key} if api_key else {})}
     req = urllib.request.Request(base.rstrip("/") + path, data=data, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -48,6 +55,9 @@ def main() -> None:
     checks.append(("request id echoed", headers.get("x-request-id", headers.get("X-Request-ID")) == "smoke-1"))
     status, body, _ = call(args.base_url, "/metrics")
     checks.append(("metrics answer", status == 200 and "requests_total" in body))
+    if API_KEY:
+        status, _, _ = call(args.base_url, "/classify", {"text": "hi"}, api_key="wrong-key")
+        checks.append(("wrong key -> 401", status == 401))
     if args.with_llm:
         status, body, _ = call(args.base_url, "/classify",
                                {"text": "My rental car has a flat tyre and I'm on the hard shoulder."})
