@@ -38,7 +38,10 @@ echo "== 1/5 Image: build for linux/amd64 (cloud machines are x86) and push to g
 gh auth token | docker login ghcr.io -u "$GH_USER" --password-stdin >/dev/null
 docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 
-echo "== 2/5 Resource group in $LOCATION"
+echo "== 2/5 Resource group in $LOCATION (and register the services a new subscription must enable)"
+for namespace in Microsoft.DBforPostgreSQL Microsoft.App Microsoft.OperationalInsights; do
+  az provider register --namespace "$namespace" --wait --output none
+done
 az group create --name "$RG" --location "$LOCATION" --output none
 
 echo "== 3/5 PostgreSQL Flexible Server (Burstable B1ms, 32 GB) and database"
@@ -52,8 +55,6 @@ fi
 
 echo "== 4/5 Container Apps environment (with Log Analytics for the JSON logs)"
 az extension add --name containerapp --upgrade --only-show-errors --output none
-az provider register --namespace Microsoft.App --wait --output none
-az provider register --namespace Microsoft.OperationalInsights --wait --output none
 if ! az containerapp env show -g "$RG" -n "$ENV_NAME" --output none 2>/dev/null; then
   az containerapp env create -g "$RG" -n "$ENV_NAME" --location "$LOCATION" --output none
 fi
