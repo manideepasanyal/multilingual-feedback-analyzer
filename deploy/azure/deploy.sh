@@ -12,7 +12,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 RG="${RG:-rg-feedback-analyzer}"
-LOCATION="${LOCATION:-germanywestcentral}"   # EU region: customer data stays in the EU (GDPR)
+# EU region, so customer data stays in the EU (GDPR). Germany West Central and West Europe
+# offer no PostgreSQL sizes to Free Trial subscriptions; Sweden Central does.
+LOCATION="${LOCATION:-swedencentral}"
 APP="feedback-analyzer"
 ENV_NAME="cae-feedback-analyzer"
 GH_USER="$(gh api user --jq .login)"
