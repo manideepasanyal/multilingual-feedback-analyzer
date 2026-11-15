@@ -12,9 +12,11 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 RG="${RG:-rg-feedback-analyzer}"
-# EU region, so customer data stays in the EU (GDPR). Germany West Central and West Europe
-# offer no PostgreSQL sizes to Free Trial subscriptions; Sweden Central does.
-LOCATION="${LOCATION:-swedencentral}"
+# EU region, so customer data stays in the EU (GDPR). On a Free Trial subscription the
+# small PostgreSQL size was refused in Germany West Central and West Europe (no sizes offered)
+# and in Sweden Central and North Europe (all zones), and accepted in France Central zone 1.
+LOCATION="${LOCATION:-francecentral}"
+PG_ZONE="${PG_ZONE:-1}"
 APP="feedback-analyzer"
 ENV_NAME="cae-feedback-analyzer"
 GH_USER="$(gh api user --jq .login)"
@@ -44,14 +46,17 @@ echo "== 2/5 Resource group in $LOCATION (and register the services a new subscr
 for namespace in Microsoft.DBforPostgreSQL Microsoft.App Microsoft.OperationalInsights; do
   az provider register --namespace "$namespace" --wait --output none
 done
-az group create --name "$RG" --location "$LOCATION" --output none
+# A group's own region is only metadata; an existing group is reused wherever it lives.
+[ "$(az group exists --name "$RG")" = "true" ] || az group create --name "$RG" --location "$LOCATION" --output none
 
-echo "== 3/5 PostgreSQL Flexible Server (Burstable B1ms, 32 GB) and database"
+echo "== 3/5 PostgreSQL Flexible Server (Burstable B1ms, 32 GB, zone $PG_ZONE) and database"
 if ! az postgres flexible-server show -g "$RG" -n "$PG_SERVER" --output none 2>/dev/null; then
-  az postgres flexible-server create -g "$RG" -n "$PG_SERVER" --location "$LOCATION" \
+  az postgres flexible-server create -g "$RG" -n "$PG_SERVER" --location "$LOCATION" --zone "$PG_ZONE" \
     --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 17 \
     --admin-user feedback --admin-password "$PG_PASSWORD" \
     --public-access 0.0.0.0 --yes --output none   # 0.0.0.0 = allow Azure services, not the internet
+fi
+if ! az postgres flexible-server db show -g "$RG" -s "$PG_SERVER" -d feedback --output none 2>/dev/null; then
   az postgres flexible-server db create -g "$RG" -s "$PG_SERVER" -d feedback --output none
 fi
 
