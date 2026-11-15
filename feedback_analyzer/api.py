@@ -9,11 +9,15 @@ Configuration from the environment (defaults = the evaluation's best value for m
     APP_PROMPT  zero_shot      (equal to few-shot on relevance, topic and sentiment, better on urgency)
     APP_EFFORT  low
     DATABASE_URL               optional; without it, results are returned but not stored
+    APP_API_KEYS               comma-separated keys; if set, /classify and /metrics need X-API-Key
+    APP_RATE_LIMIT_PER_MINUTE  30 requests per minute per caller
+    APP_DAILY_MODEL_CALLS      500 model calls per day for the whole service (cost ceiling)
 
 Run locally:
     uvicorn feedback_analyzer.api:app --reload
 """
 
+import hashlib
 import logging
 import os
 import re
@@ -23,11 +27,12 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 
 import psycopg
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from feedback_analyzer import db
-from feedback_analyzer.guardrails import Route
+from feedback_analyzer.guardrails import Route, check_input
+from feedback_analyzer.security import DailyCap, RateLimiter, key_is_valid
 from feedback_analyzer.labels import Topic
 from feedback_analyzer.llm_classifier import LLMClassifier
 from feedback_analyzer.logging_setup import configure_logging, request_id_var, text_fingerprint
@@ -45,6 +50,14 @@ def env(name: str, default: str | None = None):
     return field(default_factory=lambda: os.getenv(name) or default)
 
 
+def env_list(name: str):
+    return field(default_factory=lambda: [k.strip() for k in os.getenv(name, "").split(",") if k.strip()])
+
+
+def env_int(name: str, default: int):
+    return field(default_factory=lambda: int(os.getenv(name) or default))
+
+
 @dataclass
 class Settings:
     model: str = env("APP_MODEL", "claude-haiku-5-5")
@@ -52,6 +65,9 @@ class Settings:
     effort: str = env("APP_EFFORT", "low")
     database_url: str | None = env("DATABASE_URL")
     database_schema: str | None = None  # tests use a throwaway schema
+    api_keys: list[str] = env_list("APP_API_KEYS")  # empty: open (local development)
+    rate_limit_per_minute: int = env_int("APP_RATE_LIMIT_PER_MINUTE", 30)
+    daily_model_calls: int = env_int("APP_DAILY_MODEL_CALLS", 500)
 
 
 class ClassifyRequest(BaseModel):
@@ -90,9 +106,16 @@ async def lifespan(app: FastAPI):
     if not hasattr(app.state, "metrics"):
         app.state.metrics = Metrics()
     s = app.state.settings
+    if not hasattr(app.state, "rate_limiter"):
+        app.state.rate_limiter = RateLimiter(s.rate_limit_per_minute)
+    if not hasattr(app.state, "daily_cap"):
+        app.state.daily_cap = DailyCap(s.daily_model_calls)
     ensure_schema(s)
-    log.info("startup", extra={"fields": {"model": s.model, "prompt": s.prompt, "effort": s.effort,
-                                          "database": "configured" if s.database_url else "none"}})
+    log.info("startup", extra={"fields": {
+        "model": s.model, "prompt": s.prompt, "effort": s.effort,
+        "database": "configured" if s.database_url else "none",
+        "auth": "api_key" if s.api_keys else "open",
+        "rate_limit_per_minute": s.rate_limit_per_minute, "daily_model_calls": s.daily_model_calls}})
     yield
 
 
@@ -148,6 +171,24 @@ def get_settings(request: Request) -> Settings:
     return request.app.state.settings
 
 
+def guard(request: Request) -> None:
+    """API key (if configured) and per-caller rate limit for the protected endpoints."""
+    settings: Settings = request.app.state.settings
+    sent = request.headers.get("x-api-key")
+    if settings.api_keys and not key_is_valid(sent, settings.api_keys):
+        log.warning("auth_failed", extra={"fields": {"path": request.url.path,
+                                                      "key_sent": bool(sent)}})  # never the key itself
+        raise HTTPException(status_code=401, detail="Missing or invalid X-API-Key header.")
+    # Limit per key (hashed, so the key never sits in memory as a dict key) or per client address.
+    caller = (hashlib.sha256(sent.encode()).hexdigest()[:16] if settings.api_keys
+              else (request.client.host if request.client else "unknown"))
+    retry_after = request.app.state.rate_limiter.check(caller)
+    if retry_after is not None:
+        log.warning("rate_limited", extra={"fields": {"path": request.url.path}})
+        raise HTTPException(status_code=429, detail="Too many requests; slow down.",
+                            headers={"Retry-After": str(retry_after)})
+
+
 def store(settings: Settings, classifier: LLMClassifier, text: str, output: PipelineOutput) -> int | None:
     """Save message and prediction. Returns the message id, or None if storing failed.
 
@@ -196,10 +237,15 @@ def classification_event(text: str, output: PipelineOutput, message_id: int | No
     return event
 
 
-@app.post("/classify", response_model=ClassifyResponse)
-def classify(request: ClassifyRequest, classifier: LLMClassifier = Depends(get_classifier),
+@app.post("/classify", response_model=ClassifyResponse, dependencies=[Depends(guard)])
+def classify(request: ClassifyRequest, http_request: Request,
+             classifier: LLMClassifier = Depends(get_classifier),
              settings: Settings = Depends(get_settings),
              metrics: Metrics = Depends(get_metrics)) -> ClassifyResponse:
+    # Cost ceiling: only messages that would reach the model count against the daily cap.
+    if check_input(request.text) is None and not http_request.app.state.daily_cap.try_consume():
+        log.warning("daily_cap_reached", extra={"fields": {"limit": settings.daily_model_calls}})
+        raise HTTPException(status_code=429, detail="Daily limit of model calls reached; try again tomorrow.")
     output = analyze(request.text, classifier)
     message_id = store(settings, classifier, request.text, output)
     event = classification_event(request.text, output, message_id)
@@ -232,7 +278,7 @@ def health(settings: Settings = Depends(get_settings)) -> HealthResponse:
         return HealthResponse(status="ok", database="unavailable")
 
 
-@app.get("/metrics")
+@app.get("/metrics", dependencies=[Depends(guard)])
 def metrics_snapshot(metrics: Metrics = Depends(get_metrics)) -> dict:
     """Live numbers for the last 1,000 classifications (reset on restart)."""
     return metrics.snapshot()

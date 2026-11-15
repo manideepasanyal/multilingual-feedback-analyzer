@@ -19,22 +19,27 @@ from feedback_analyzer.config import MissingConfigError, get_database_url
 from feedback_analyzer.guardrails import MAX_CHARS
 from feedback_analyzer.llm_classifier import LLMClassifier
 from feedback_analyzer.monitoring import Metrics
+from feedback_analyzer.security import DailyCap, RateLimiter
 from tests.test_llm_classifier import INVALID, VALID, FakeClient, fake_response
 
 
 @pytest.fixture
 def make_client():
     """Start the app with a fake LLM client and optional database schema."""
-    def start(*responses, database_url=None, schema=None):
+    def start(*responses, database_url=None, schema=None, api_keys=None, per_minute=1000, daily=1000):
         fake = FakeClient(*responses)
         app.state.classifier = LLMClassifier(client=fake, cache_dir=None)
-        app.state.settings = Settings(database_url=database_url, database_schema=schema)
+        app.state.settings = Settings(database_url=database_url, database_schema=schema,
+                                      api_keys=api_keys or [], rate_limit_per_minute=per_minute,
+                                      daily_model_calls=daily)
         app.state.metrics = Metrics()
+        app.state.rate_limiter = RateLimiter(per_minute)
+        app.state.daily_cap = DailyCap(daily)
         client = TestClient(app)
         client.fake = fake
         return client
     yield start
-    for name in ("classifier", "settings", "metrics"):
+    for name in ("classifier", "settings", "metrics", "rate_limiter", "daily_cap"):
         if hasattr(app.state, name):
             delattr(app.state, name)
     for handler in logging.getLogger("feedback_analyzer").handlers:  # close test log files
@@ -212,3 +217,37 @@ def test_startup_creates_the_schema_in_an_empty_database(make_client):
 def test_startup_survives_an_unreachable_database(make_client):
     with make_client(database_url="postgresql://nobody@localhost:1/none") as client:
         assert client.get("/health").json() == {"status": "ok", "database": "unavailable"}
+
+
+# --- Protection for a public deployment ---------------------------------------
+
+def test_without_configured_keys_the_api_stays_open_for_local_use(make_client):
+    assert make_client(fake_response(VALID)).post("/classify", json={"text": "fee?"}).status_code == 200
+
+
+@pytest.mark.parametrize("headers", [{}, {"X-API-Key": "wrong"}])
+def test_missing_or_wrong_key_is_refused_before_any_model_call(make_client, headers):
+    client = make_client(api_keys=["secret-1"])
+    assert client.post("/classify", json={"text": "fee?"}, headers=headers).status_code == 401
+    assert client.get("/metrics", headers=headers).status_code == 401
+    assert client.fake.requests == []
+
+
+def test_valid_key_works_and_health_stays_open(make_client):
+    client = make_client(fake_response(VALID), api_keys=["secret-1", "secret-2"])
+    assert client.post("/classify", json={"text": "fee?"}, headers={"X-API-Key": "secret-2"}).status_code == 200
+    assert client.get("/health").status_code == 200  # cloud health probes carry no key
+
+
+def test_rate_limit_returns_429_with_retry_after(make_client):
+    client = make_client(per_minute=2)
+    statuses = [client.post("/classify", json={"text": ""}).status_code for _ in range(3)]
+    assert statuses == [200, 200, 429]
+    assert int(client.post("/classify", json={"text": ""}).headers["Retry-After"]) >= 1
+
+
+def test_daily_cap_stops_model_calls_but_not_free_checks(make_client):
+    client = make_client(fake_response(VALID), daily=1)
+    assert client.post("/classify", json={"text": "fee?"}).status_code == 200
+    assert client.post("/classify", json={"text": "another fee?"}).status_code == 429  # would call the model
+    assert client.post("/classify", json={"text": ""}).json()["route"] == "rejected"   # no model call: fine
