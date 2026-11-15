@@ -151,6 +151,38 @@ python scripts/load_db.py         # everything into PostgreSQL, one transaction
 The full evaluation (7 LLM runs × 177 messages) cost about $0.46; answers are cached,
 so re-running is free.
 
+## Deployed on Azure
+
+The service ran on **Azure Container Apps** with **Azure Database for PostgreSQL** in
+France Central (EU), on a Free Trial subscription with the spending limit on.
+
+```bash
+az login
+./deploy/azure/deploy.sh      # build linux/amd64 image -> ghcr.io, create or update everything
+SMOKE_API_KEY=... python scripts/smoke_test.py https://<app>.francecentral.azurecontainerapps.io --with-llm
+./deploy/azure/teardown.sh    # delete the whole resource group
+```
+
+| Piece | Azure | Setting |
+|---|---|---|
+| API | Container App | 0.5 CPU, 1 GB, 0–1 replicas (scales to zero), HTTPS ingress |
+| Image | GitHub Container Registry | `linux/amd64`, tagged with the git commit, public (contains no secrets) |
+| Database | PostgreSQL Flexible Server | Burstable B1ms, 32 GB, SSL required, reachable from Azure services only |
+| Secrets | Container Apps secrets | Claude key, database URL, service API keys; referenced, never in the image |
+| Logs | Log Analytics workspace | the JSON logs, queried with [KQL](deploy/azure/queries.kql) |
+| Protection | in the API | `X-API-Key`, 30 requests/min per caller, 200 model calls/day cost ceiling |
+
+**Live result:** all 8 smoke checks passed from outside (health, database, 422, rejected empty
+input, request id, metrics, 401 on a wrong key, a real classification). A German message about
+waiting 40 minutes at a rental counter came back as `delays_pickup`, high urgency, priority queue,
+in 1.2 s for $0.0001, stored in the cloud database and visible in Azure's logs under its request id.
+
+**What the first deployment taught me** (each fix is a commit): a new subscription must register
+resource providers first; Free Trial capacity differs by region and zone (the database size was
+refused in Germany West Central, West Europe, Sweden Central and North Europe, and accepted in
+France Central zone 1), so the script pins region and zone; and CLI arguments change between
+versions, so I check the installed CLI's help instead of writing commands from memory.
+
 ## How it is evaluated
 
 - **Test set:** 300 messages sampled stratified by topic and sentiment; 177 labelled by me
@@ -177,9 +209,13 @@ so re-running is free.
 - **English data is from 2015 tweets;** today's emails and chats may look different.
 - **Human review uses self-reported confidence,** which the evaluation showed doesn't work; disagreement
   across runs works better but isn't wired into the API yet.
-- **Operational gaps:** no authentication or rate limiting, a new database connection per request,
-  a 776 MB image (scikit-learn isn't needed by the API), and cached answers keep their original
-  latency and cost in the database.
+- **Operational gaps:** rate limit and daily cap live in memory (correct for one replica only), the
+  database is reached over its public endpoint with an "Azure services only" firewall rule rather than
+  a private network, secrets sit in Container Apps rather than Key Vault, a new database connection per
+  request, a 776 MB image (scikit-learn isn't needed by the API), and cached answers keep their
+  original latency and cost in the database.
+- **Deployment is temporary:** it ran on a 30-day Free Trial and is deleted afterwards; the scripts
+  in `deploy/azure/` recreate it in minutes.
 
 ## What I would do next
 
@@ -188,10 +224,12 @@ so re-running is free.
 2. **Route by disagreement:** classify each message 2–3 times and send unstable answers to people;
    measure reviewer load against errors caught.
 3. **Real car-rental data and more languages,** each with its own labelled sample before automating it.
-4. **Production hardening:** authentication, rate limits, a connection pool, a queue for bursts and
-   for storage retries, a slimmer image, Alembic migrations, CI running tests and the live regression set.
-5. **Monitoring in the cloud:** logs to a central tool, alerts on the thresholds, and a weekly drift
-   check of topic and language mix against the test set.
+4. **Production hardening:** managed identity and Key Vault instead of secrets in the app, a private
+   network for the database, shared rate limits (Redis or an API gateway), a connection pool, a queue for
+   bursts and storage retries, a slimmer image, Alembic migrations, infrastructure as Bicep or Terraform,
+   and CI that runs the tests and the live regression set before every deploy.
+5. **Alerts in Azure Monitor** on the step 9 thresholds (built on the [KQL queries](deploy/azure/queries.kql))
+   and a weekly drift check of topic and language mix against the test set.
 
 ## Project structure
 
@@ -203,6 +241,7 @@ db/                  schema, example analyses, monitoring queries
 scripts/             data download, sampling, baseline, LLM runs, evaluation, DB load,
                      guardrail cases, log summary, smoke test
 tests/               offline tests and opt-in live regression tests
+deploy/azure/        deploy and teardown scripts, Log Analytics queries
 data/labelled/       hand-labelled test set, re-labels, sources (versioned)
 data/guardrail_cases.csv   17 edge cases with the routes the policy allows
 docs/                labelling guide, evaluation report, error analysis, technical notes
