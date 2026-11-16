@@ -175,7 +175,13 @@ SMOKE_API_KEY=... python scripts/smoke_test.py https://<app>.francecentral.azure
 **Live result:** all 8 smoke checks passed from outside (health, database, 422, rejected empty
 input, request id, metrics, 401 on a wrong key, a real classification). A German message about
 waiting 40 minutes at a rental counter came back as `delays_pickup`, high urgency, priority queue,
-in 1.2 s for $0.0001, stored in the cloud database and visible in Azure's logs under its request id.
+in 1.2 s for $0.0001, stored in the cloud database and visible in Azure's logs under its request id;
+the [KQL queries](deploy/azure/queries.kql) found it in Log Analytics the next day.
+
+**Cost:** €0.00 after the first day according to Azure Cost Management: the database size is in
+the free-services allowance, logs stay inside the free 5 GB a month, and Container Apps stays
+inside its monthly free grant because it scales to zero. Claude calls (about $0.0001 each) are
+billed separately and capped at 200 a day.
 
 **What the first deployment taught me** (each fix is a commit): a new subscription must register
 resource providers first; Free Trial capacity differs by region and zone (the database size was
