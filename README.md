@@ -154,7 +154,9 @@ so re-running is free.
 ## Deployed on Azure
 
 The service ran on **Azure Container Apps** with **Azure Database for PostgreSQL** in
-France Central (EU), on a Free Trial subscription with the spending limit on.
+France Central (EU), on a Free Trial subscription with the spending limit on, from
+15 November to 11 December 2026. It was then deleted before the trial ended; total Azure
+cost €0.00. The scripts below recreate it in minutes.
 
 ```bash
 az login
@@ -234,8 +236,8 @@ versions, so I check the installed CLI's help instead of writing commands from m
   a private network, secrets sit in Container Apps rather than Key Vault, a new database connection per
   request, a 776 MB image (scikit-learn isn't needed by the API), and cached answers keep their
   original latency and cost in the database.
-- **Deployment is temporary:** it ran on a 30-day Free Trial and is deleted afterwards; the scripts
-  in `deploy/azure/` recreate it in minutes.
+- **No live deployment:** it ran on a 30-day Free Trial and was deleted on 11 December 2026; the
+  scripts in `deploy/azure/` recreate it in minutes, and the screenshots show it running.
 
 ## What I would do next
 
